@@ -1,0 +1,133 @@
+"""Tests with Ollama mocked: run with `pytest` (no Ollama needed)."""
+import os
+import tempfile
+
+os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
+os.environ["ADMIN_TOKEN"] = "secret"
+os.environ["STAFF_EMAIL"] = "admin@ecole.ma"
+os.environ["SMTP_HOST"] = ""  # never send real emails from tests, whatever .env says
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import notifications, ollama_client, rag
+from app.main import app
+
+ADMIN = {"X-Admin-Token": "secret"}
+VOCAB = ["absence", "examen", "cantine", "horaire", "uniforme"]
+
+
+def fake_embed(texts):
+    # bag-of-words vector over a tiny vocabulary → deterministic similarity
+    return [[t.lower().count(w) + 0.01 for w in VOCAB] for t in texts]
+
+
+@pytest.fixture(autouse=True)
+def mock_ollama(monkeypatch):
+    monkeypatch.setattr(ollama_client, "embed", fake_embed)
+    monkeypatch.setattr(ollama_client, "chat", lambda msgs: "Les absences doivent être justifiées sous 48h.")
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def test_split_text():
+    chunks = rag.split_text("mot " * 1000, size=200, overlap=50)
+    assert len(chunks) > 1 and all(len(c) <= 200 for c in chunks)
+
+
+def test_upload_requires_admin(client):
+    r = client.post("/api/documents", files={"file": ("a.txt", b"absence")})
+    assert r.status_code == 401
+
+
+def test_rag_flow(client):
+    text = "Règlement : toute absence doit être justifiée. Absence non justifiée = sanction."
+    r = client.post("/api/documents", headers=ADMIN,
+                    files={"file": ("reglement.txt", text.encode())}, data={"category": "règlement"})
+    assert r.status_code == 200, r.text
+    assert r.json()["chunks"] >= 1
+
+    r = client.post("/api/chat", json={"question": "Comment justifier une absence ?"})
+    body = r.json()
+    assert body["confident"] and not body["suggest_ticket"]
+    assert body["sources"][0]["document"] == "reglement.txt"
+
+
+def test_unknown_question_suggests_ticket(client):
+    r = client.post("/api/chat", json={"question": "Quel est le menu de la cantine ?"})
+    assert r.json()["suggest_ticket"] is True
+
+
+def test_tickets(client):
+    r = client.post("/api/tickets", json={"student_name": "Sara", "student_email": "sara@ecole.ma",
+                                          "subject": "Cantine", "question": "Menu ?"})
+    assert r.status_code == 201
+    tid = r.json()["id"]
+
+    assert client.get(f"/api/tickets/{tid}").status_code == 404
+    assert client.get(f"/api/tickets/{tid}?email=SARA@ecole.ma").status_code == 200
+    assert client.get("/api/tickets").status_code == 401
+
+    r = client.patch(f"/api/tickets/{tid}", headers=ADMIN,
+                     json={"status": "resolved", "staff_response": "Voir le panneau d'affichage."})
+    assert r.json()["status"] == "resolved"
+    assert len(client.get("/api/tickets?status=resolved", headers=ADMIN).json()) == 1
+
+
+def test_email_notifications(client, monkeypatch):
+    sent = []
+    monkeypatch.setattr(notifications, "send_email", lambda to, subject, body: sent.append((to, subject)))
+
+    r = client.post("/api/tickets", json={"student_name": "Yassine", "student_email": "y@ecole.ma",
+                                          "subject": "Bulletin", "question": "Quand ?"})
+    tid = r.json()["id"]
+    assert (["y@ecole.ma"], f"[Ticket #{tid}] Votre demande a bien été reçue") in sent
+    assert any(to == ["admin@ecole.ma"] and "Nouveau ticket" in s for to, s in sent)
+
+    sent.clear()
+    client.patch(f"/api/tickets/{tid}", headers=ADMIN, json={"priority": "high"})
+    assert sent == []  # priority change: no email to the student
+
+    client.patch(f"/api/tickets/{tid}", headers=ADMIN, json={"status": "resolved", "staff_response": "Lundi."})
+    assert len(sent) == 1 and sent[0][0] == ["y@ecole.ma"] and "résolu" in sent[0][1]
+
+
+def test_send_email_without_smtp_does_not_fail():
+    assert notifications.send_email(["x@ecole.ma"], "Test", "Corps") is False
+
+
+def test_stats(client):
+    assert client.get("/api/stats").status_code == 401
+    s = client.get("/api/stats", headers=ADMIN).json()
+    assert set(s["tickets"]) == {"open", "in_progress", "resolved", "closed"}
+    assert s["documents"] >= 1 and s["chunks"] >= 1
+
+
+def test_detect_language():
+    assert rag.detect_language("Quels sont les horaires de la bibliothèque ?") == "francais"
+    assert rag.detect_language("eatini cours de UNIX") == "darija"
+    assert rag.detect_language("chnahuwa trigger f SQL Server") == "darija"
+    assert rag.detect_language("ما هو الترigger") == "arabe"
+
+
+def test_darija_rewritten_to_french():
+    assert rag.to_french("chnahuwa trigger f SQL Server w ach kaydir?") == "qu'est-ce que trigger dans SQL Server et que fait ?"
+    assert rag.to_french("eatini cours de UNIX") == "donne-moi cours de UNIX"
+
+
+def test_admin_insights_log_chat_questions(client):
+    client.post("/api/documents", headers=ADMIN, data={"category": "règlement"},
+                files={"file": ("reglement.txt", "Les absences doivent être justifiées sous 48h.".encode(), "text/plain")})
+    for q in ["Comment justifier une absence ?", "comment justifier une ABSENCE", "Quel est le menu de la cantine ?"]:
+        client.post("/api/chat", json={"question": q})
+    assert client.get("/api/admin/insights").status_code == 401
+    r = client.get("/api/admin/insights", headers=ADMIN).json()
+    assert r["totals"]["questions"] >= 3
+    top = r["frequent_questions"][0]
+    assert top["count"] >= 2 and "absence" in top["question"].lower()
+    assert any("cantine" in q["question"] for q in r["unanswered_questions"])
+    assert sum(d["questions"] for d in r["per_day"]) == r["totals"]["questions"]

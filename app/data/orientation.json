@@ -1,0 +1,110 @@
+{
+  "note": "Liste des options du cycle ingénieur EMSI à confirmer avec l'école (intitulés et campus peuvent varier). Les avis sur le marché sont qualitatifs, pas des statistiques officielles.",
+  "options": [
+    {
+      "id": "iir", "name": "Ingénierie Informatique et Réseaux (IIR)",
+      "short": "Développement logiciel, bases de données, réseaux, cloud, data.",
+      "description": "Former des ingénieurs capables de concevoir des applications (web, mobile, entreprise), d'administrer des bases de données, des systèmes et des réseaux.",
+      "modules": ["Java / J2EE, .NET", "Bases de données (SQL, PL/SQL, Oracle)", "Réseaux et administration Unix/Linux", "Développement mobile", "Data Mining, Deep Learning", "Sécurité des SI"],
+      "debouches": ["Développeur full-stack / mobile", "Ingénieur DevOps / cloud", "Data analyst / data engineer", "Administrateur systèmes et réseaux", "Consultant SI / ERP", "Ingénieur cybersécurité"],
+      "marche": "Très forte demande au Maroc (ESN, offshoring, banques, télécoms, startups) et à l'international, avec du télétravail possible. Le niveau d'entrée est concurrentiel : les projets personnels, stages et certifications font la différence.",
+      "marche_niveau": 5,
+      "profil": "Tu aimes programmer, résoudre des problèmes logiques et apprendre en continu."
+    },
+    {
+      "id": "gi", "name": "Génie Industriel (GI)",
+      "short": "Organisation de la production, logistique, qualité, gestion de projet.",
+      "description": "Former des ingénieurs qui optimisent les usines et les chaînes logistiques : flux, coûts, qualité, délais et équipes.",
+      "modules": ["Gestion de production et ordonnancement", "Logistique et supply chain", "Qualité (ISO, Lean, Six Sigma)", "Recherche opérationnelle", "Gestion de projet", "ERP"],
+      "debouches": ["Ingénieur méthodes / process", "Responsable logistique / supply chain", "Ingénieur qualité", "Chef de projet industriel", "Consultant en amélioration continue"],
+      "marche": "Bonne demande portée par les zones industrielles (automobile et aéronautique à Tanger, Kénitra, Casablanca), la logistique portuaire et l'agro-industrie. Profil polyvalent qui évolue souvent vers le management.",
+      "marche_niveau": 4,
+      "profil": "Tu aimes organiser, améliorer des processus, travailler avec des équipes sur le terrain."
+    },
+    {
+      "id": "gcbtp", "name": "Génie Civil, Bâtiments et Travaux Publics (GC-BTP)",
+      "short": "Conception et construction de bâtiments, routes et ouvrages.",
+      "description": "Former des ingénieurs qui calculent, conçoivent et pilotent la construction de bâtiments et d'infrastructures.",
+      "modules": ["Résistance des matériaux, calcul de structures", "Béton armé, géotechnique", "Routes et ouvrages d'art", "Topographie", "Gestion de chantier", "BIM / AutoCAD, Robot"],
+      "debouches": ["Ingénieur structure / bureau d'études", "Ingénieur travaux / conducteur de chantier", "Ingénieur méthodes BTP", "Contrôleur technique", "Chef de projet infrastructure"],
+      "marche": "Demande soutenue par les grands chantiers d'infrastructure (routes, ferroviaire, stades et projets liés à la Coupe du monde 2030, logement). Le secteur suit les cycles d'investissement et demande de la mobilité sur les chantiers.",
+      "marche_niveau": 4,
+      "profil": "Tu aimes le concret, le calcul, voir un projet sortir de terre, et le travail sur le terrain ne te fait pas peur."
+    },
+    {
+      "id": "iaii", "name": "Automatismes et Informatique Industrielle (IAII)",
+      "short": "Automates, robotique, systèmes embarqués, industrie 4.0.",
+      "description": "Former des ingénieurs qui automatisent les machines et les lignes de production, entre électronique, informatique et mécanique.",
+      "modules": ["Automates programmables (API)", "Régulation et asservissement", "Systèmes embarqués, microcontrôleurs", "Robotique", "Réseaux industriels, SCADA", "Électronique de puissance"],
+      "debouches": ["Ingénieur automaticien", "Ingénieur maintenance industrielle", "Développeur systèmes embarqués", "Intégrateur robotique", "Ingénieur industrie 4.0 / IoT"],
+      "marche": "Bonne demande dans l'automobile, l'aéronautique, l'agroalimentaire, l'énergie et les phosphates. Profils techniques recherchés car plus rares que les développeurs.",
+      "marche_niveau": 4,
+      "profil": "Tu aimes l'électronique, faire bouger des machines, mélanger matériel et programmation."
+    },
+    {
+      "id": "gesi", "name": "Génie Électrique et Systèmes Intelligents (GESI)",
+      "short": "Énergie électrique, énergies renouvelables, réseaux électriques intelligents.",
+      "description": "Former des ingénieurs pour la production, la distribution et la gestion intelligente de l'énergie électrique.",
+      "modules": ["Machines électriques", "Électronique de puissance", "Énergies renouvelables (solaire, éolien)", "Réseaux électriques et smart grids", "Systèmes intelligents et IoT", "Efficacité énergétique"],
+      "debouches": ["Ingénieur électricien / énergie", "Ingénieur énergies renouvelables", "Ingénieur réseaux électriques", "Chargé d'affaires électricité", "Auditeur en efficacité énergétique"],
+      "marche": "Secteur porteur avec la stratégie énergétique du Maroc (solaire, éolien, hydrogène vert) et l'électrification de l'industrie. Débouchés aussi dans le BTP et la maintenance.",
+      "marche_niveau": 4,
+      "profil": "Tu aimes la physique, l'électricité et l'énergie, et les sujets de transition écologique te motivent."
+    },
+    {
+      "id": "gf", "name": "Génie Financier (GF)",
+      "short": "Finance de marché, gestion des risques, modélisation quantitative.",
+      "description": "Former des ingénieurs qui appliquent les mathématiques et l'informatique à la finance : marchés, risques, investissement.",
+      "modules": ["Mathématiques financières", "Probabilités et statistiques", "Finance de marché et produits dérivés", "Gestion des risques", "Comptabilité et contrôle de gestion", "Programmation (Python, VBA)"],
+      "debouches": ["Analyste financier", "Risk manager", "Contrôleur de gestion", "Consultant finance / audit", "Analyste quantitatif"],
+      "marche": "Débouchés dans les banques, assurances, sociétés de bourse, cabinets d'audit et Casablanca Finance City. Marché plus étroit que l'informatique ; les profils qui maîtrisent aussi la data sont les plus recherchés.",
+      "marche_niveau": 3,
+      "profil": "Tu aimes les maths appliquées, l'économie, les chiffres et le monde de l'entreprise."
+    }
+  ],
+  "questions": [
+    {"id": "q1", "text": "Quel module de prépa as-tu le plus aimé ?", "choices": [
+      {"id": "a", "label": "Informatique / algorithmique", "w": {"iir": 3, "iaii": 1}},
+      {"id": "b", "label": "Mathématiques (analyse, probabilités)", "w": {"gf": 3, "iir": 1, "gi": 1}},
+      {"id": "c", "label": "Physique / électricité", "w": {"gesi": 3, "iaii": 2}},
+      {"id": "d", "label": "Mécanique / RDM / dessin technique", "w": {"gcbtp": 3, "gi": 1}}]},
+    {"id": "q2", "text": "Un projet de fin d'année idéal pour toi :", "choices": [
+      {"id": "a", "label": "Une application web ou mobile", "w": {"iir": 3}},
+      {"id": "b", "label": "Un robot ou une machine automatisée", "w": {"iaii": 3, "gesi": 1}},
+      {"id": "c", "label": "La conception d'un bâtiment ou d'un pont", "w": {"gcbtp": 3}},
+      {"id": "d", "label": "Réorganiser une usine pour produire plus vite", "w": {"gi": 3}},
+      {"id": "e", "label": "Un modèle qui prédit la bourse ou le risque d'un crédit", "w": {"gf": 3, "iir": 1}},
+      {"id": "f", "label": "Une installation solaire pour un village", "w": {"gesi": 3}}]},
+    {"id": "q3", "text": "Où te vois-tu travailler ?", "choices": [
+      {"id": "a", "label": "Devant un ordinateur, en équipe ou en télétravail", "w": {"iir": 3, "gf": 1}},
+      {"id": "b", "label": "Sur le terrain, sur des chantiers", "w": {"gcbtp": 3, "gesi": 1}},
+      {"id": "c", "label": "En usine, entre bureau et atelier", "w": {"gi": 2, "iaii": 2}},
+      {"id": "d", "label": "Dans une banque ou un cabinet de conseil", "w": {"gf": 3, "gi": 1}}]},
+    {"id": "q4", "text": "Ce qui te motive le plus :", "choices": [
+      {"id": "a", "label": "Créer des produits numériques", "w": {"iir": 3}},
+      {"id": "b", "label": "Voir le résultat concret de mon travail", "w": {"gcbtp": 2, "iaii": 2}},
+      {"id": "c", "label": "Diriger des équipes et organiser", "w": {"gi": 3, "gcbtp": 1}},
+      {"id": "d", "label": "La transition énergétique", "w": {"gesi": 3}},
+      {"id": "e", "label": "Analyser des chiffres et décider", "w": {"gf": 3, "gi": 1}}]},
+    {"id": "q5", "text": "Face à un bug ou une panne :", "choices": [
+      {"id": "a", "label": "Je cherche dans le code ligne par ligne", "w": {"iir": 3}},
+      {"id": "b", "label": "Je prends le multimètre et je teste les circuits", "w": {"gesi": 2, "iaii": 2}},
+      {"id": "c", "label": "J'analyse le processus pour trouver la cause", "w": {"gi": 3}},
+      {"id": "d", "label": "Je refais les calculs", "w": {"gcbtp": 2, "gf": 2}}]},
+    {"id": "q6", "text": "Ce qui compte le plus pour ton premier emploi :", "choices": [
+      {"id": "a", "label": "Beaucoup d'offres et pouvoir travailler à l'étranger", "w": {"iir": 2, "gesi": 1}},
+      {"id": "b", "label": "Un secteur stable avec de grands projets au Maroc", "w": {"gcbtp": 2, "gesi": 1, "gi": 1}},
+      {"id": "c", "label": "Un bon salaire en entreprise financière", "w": {"gf": 2, "iir": 1}},
+      {"id": "d", "label": "Évoluer vite vers le management", "w": {"gi": 2, "gcbtp": 1}}]},
+    {"id": "q7", "text": "Quelle matière te fait le plus peur ?", "choices": [
+      {"id": "a", "label": "La programmation", "w": {"gcbtp": 1, "gesi": 1, "gi": 1, "gf": 1}},
+      {"id": "b", "label": "L'électronique", "w": {"iir": 1, "gcbtp": 1, "gi": 1, "gf": 1}},
+      {"id": "c", "label": "Les probabilités et statistiques", "w": {"gcbtp": 1, "iaii": 1, "gesi": 1}},
+      {"id": "d", "label": "Aucune en particulier", "w": {}}]},
+    {"id": "q8", "text": "Un sujet que tu lis par plaisir :", "choices": [
+      {"id": "a", "label": "Intelligence artificielle, cybersécurité", "w": {"iir": 3}},
+      {"id": "b", "label": "Voitures électriques, robots, drones", "w": {"iaii": 2, "gesi": 2}},
+      {"id": "c", "label": "Architecture, grands projets urbains", "w": {"gcbtp": 3}},
+      {"id": "d", "label": "Économie, bourse, entrepreneuriat", "w": {"gf": 2, "gi": 2}}]}
+  ]
+}

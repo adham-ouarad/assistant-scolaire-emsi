@@ -1,0 +1,2698 @@
+{
+  "subjects": [
+    {
+      "id": "maths",
+      "name": "Mathématiques",
+      "description": "Calcul, puissances, équations, géométrie et proportionnalité (niveau collège).",
+      "topics": {
+        "calcul": {
+          "name": "Calcul et fractions",
+          "advice": "Revoir les priorités opératoires, les règles des signes et les opérations sur les fractions (même dénominateur, inverse pour la division)."
+        },
+        "puissances": {
+          "name": "Puissances",
+          "advice": "Revoir les règles a^m × a^n = a^(m+n), (a^m)^n = a^(m×n), les puissances de 10 et l'écriture scientifique."
+        },
+        "equations": {
+          "name": "Équations",
+          "advice": "S'entraîner à isoler x : regrouper les x d'un côté, les nombres de l'autre, puis diviser. Toujours vérifier la solution."
+        },
+        "geometrie": {
+          "name": "Géométrie",
+          "advice": "Revoir les formules de périmètre, d'aire et de volume, ainsi que le théorème de Pythagore."
+        },
+        "proportionnalite": {
+          "name": "Proportionnalité et pourcentages",
+          "advice": "Revoir la règle de trois, le calcul d'un pourcentage, les échelles et la relation vitesse = distance ÷ temps."
+        }
+      },
+      "questions": [
+        {
+          "id": "m-cal-1",
+          "topic": "calcul",
+          "difficulty": 1,
+          "question": "3 + 4 × 2 = ?",
+          "choices": [
+            "14",
+            "11",
+            "10",
+            "9"
+          ],
+          "answer": 1,
+          "explanation": "La multiplication est prioritaire : 4 × 2 = 8, puis 3 + 8 = 11."
+        },
+        {
+          "id": "m-cal-2",
+          "topic": "calcul",
+          "difficulty": 1,
+          "question": "1/2 + 1/4 = ?",
+          "choices": [
+            "2/6",
+            "2/4",
+            "1/8",
+            "3/4"
+          ],
+          "answer": 3,
+          "explanation": "1/2 = 2/4, donc 2/4 + 1/4 = 3/4."
+        },
+        {
+          "id": "m-cal-3",
+          "topic": "calcul",
+          "difficulty": 2,
+          "question": "(−3) × (−4) − 5 = ?",
+          "choices": [
+            "7",
+            "−17",
+            "17",
+            "−7"
+          ],
+          "answer": 0,
+          "explanation": "(−3) × (−4) = 12 (moins par moins donne plus), puis 12 − 5 = 7."
+        },
+        {
+          "id": "m-cal-4",
+          "topic": "calcul",
+          "difficulty": 2,
+          "question": "2/3 × 9/4 = ?",
+          "choices": [
+            "18/7",
+            "3/2",
+            "11/7",
+            "6/12"
+          ],
+          "answer": 1,
+          "explanation": "On multiplie numérateurs et dénominateurs : 18/12, qui se simplifie en 3/2."
+        },
+        {
+          "id": "m-cal-5",
+          "topic": "calcul",
+          "difficulty": 3,
+          "question": "5 − 2 × (3 − 7)² = ?",
+          "choices": [
+            "37",
+            "13",
+            "−27",
+            "−3"
+          ],
+          "answer": 2,
+          "explanation": "(3 − 7)² = (−4)² = 16 ; 2 × 16 = 32 ; 5 − 32 = −27."
+        },
+        {
+          "id": "m-cal-6",
+          "topic": "calcul",
+          "difficulty": 3,
+          "question": "(1/2 − 1/3) ÷ 1/6 = ?",
+          "choices": [
+            "1/36",
+            "6",
+            "1/6",
+            "1"
+          ],
+          "answer": 3,
+          "explanation": "1/2 − 1/3 = 3/6 − 2/6 = 1/6, et 1/6 ÷ 1/6 = 1."
+        },
+        {
+          "id": "m-pui-1",
+          "topic": "puissances",
+          "difficulty": 1,
+          "question": "2³ = ?",
+          "choices": [
+            "6",
+            "8",
+            "9",
+            "5"
+          ],
+          "answer": 1,
+          "explanation": "2³ = 2 × 2 × 2 = 8."
+        },
+        {
+          "id": "m-pui-2",
+          "topic": "puissances",
+          "difficulty": 1,
+          "question": "10⁴ = ?",
+          "choices": [
+            "10 000",
+            "40",
+            "1 000",
+            "100 000"
+          ],
+          "answer": 0,
+          "explanation": "10⁴ s'écrit 1 suivi de 4 zéros : 10 000."
+        },
+        {
+          "id": "m-pui-3",
+          "topic": "puissances",
+          "difficulty": 2,
+          "question": "3² × 3⁴ = ?",
+          "choices": [
+            "3⁸",
+            "9⁶",
+            "6⁶",
+            "3⁶"
+          ],
+          "answer": 3,
+          "explanation": "On additionne les exposants : 3^(2+4) = 3⁶."
+        },
+        {
+          "id": "m-pui-4",
+          "topic": "puissances",
+          "difficulty": 2,
+          "question": "Quelle est l'écriture scientifique de 45 000 ?",
+          "choices": [
+            "45 × 10³",
+            "4,5 × 10³",
+            "4,5 × 10⁴",
+            "0,45 × 10⁵"
+          ],
+          "answer": 2,
+          "explanation": "En écriture scientifique, le premier facteur est entre 1 et 10 : 45 000 = 4,5 × 10⁴."
+        },
+        {
+          "id": "m-pui-5",
+          "topic": "puissances",
+          "difficulty": 3,
+          "question": "(2⁵)² ÷ 2⁶ = ?",
+          "choices": [
+            "2¹",
+            "2⁴",
+            "2⁷",
+            "2³"
+          ],
+          "answer": 1,
+          "explanation": "(2⁵)² = 2¹⁰, puis 2¹⁰ ÷ 2⁶ = 2⁴."
+        },
+        {
+          "id": "m-pui-6",
+          "topic": "puissances",
+          "difficulty": 3,
+          "question": "10⁻³ = ?",
+          "choices": [
+            "−1 000",
+            "0,0001",
+            "−0,001",
+            "0,001"
+          ],
+          "answer": 3,
+          "explanation": "10⁻³ = 1 / 10³ = 0,001. Un exposant négatif ne rend pas le nombre négatif."
+        },
+        {
+          "id": "m-equ-1",
+          "topic": "equations",
+          "difficulty": 1,
+          "question": "Résoudre : x + 7 = 12",
+          "choices": [
+            "x = 5",
+            "x = 19",
+            "x = −5",
+            "x = 7"
+          ],
+          "answer": 0,
+          "explanation": "On soustrait 7 des deux côtés : x = 12 − 7 = 5."
+        },
+        {
+          "id": "m-equ-2",
+          "topic": "equations",
+          "difficulty": 1,
+          "question": "Résoudre : 3x = 21",
+          "choices": [
+            "x = 18",
+            "x = 7",
+            "x = 63",
+            "x = 24"
+          ],
+          "answer": 1,
+          "explanation": "On divise par 3 : x = 21 ÷ 3 = 7."
+        },
+        {
+          "id": "m-equ-3",
+          "topic": "equations",
+          "difficulty": 2,
+          "question": "Résoudre : 2x − 5 = 11",
+          "choices": [
+            "x = 3",
+            "x = 6",
+            "x = 8",
+            "x = 16"
+          ],
+          "answer": 2,
+          "explanation": "2x = 11 + 5 = 16, donc x = 8."
+        },
+        {
+          "id": "m-equ-4",
+          "topic": "equations",
+          "difficulty": 2,
+          "question": "Résoudre : 5x + 3 = 2x + 15",
+          "choices": [
+            "x = 6",
+            "x = 3",
+            "x = 12",
+            "x = 4"
+          ],
+          "answer": 3,
+          "explanation": "5x − 2x = 15 − 3, soit 3x = 12, donc x = 4."
+        },
+        {
+          "id": "m-equ-5",
+          "topic": "equations",
+          "difficulty": 3,
+          "question": "Résoudre : 3(x − 2) = x + 4",
+          "choices": [
+            "x = 5",
+            "x = 1",
+            "x = 3",
+            "x = 2"
+          ],
+          "answer": 0,
+          "explanation": "3x − 6 = x + 4, donc 2x = 10 et x = 5."
+        },
+        {
+          "id": "m-equ-6",
+          "topic": "equations",
+          "difficulty": 3,
+          "question": "Quelles sont les solutions de x² = 49 ?",
+          "choices": [
+            "7 seulement",
+            "49",
+            "−7 et 7",
+            "Aucune solution"
+          ],
+          "answer": 2,
+          "explanation": "7² = 49 et (−7)² = 49 : l'équation a deux solutions, −7 et 7."
+        },
+        {
+          "id": "m-geo-1",
+          "topic": "geometrie",
+          "difficulty": 1,
+          "question": "Quelle est la somme des angles d'un triangle ?",
+          "choices": [
+            "90°",
+            "360°",
+            "270°",
+            "180°"
+          ],
+          "answer": 3,
+          "explanation": "Dans tout triangle, la somme des trois angles vaut 180°."
+        },
+        {
+          "id": "m-geo-2",
+          "topic": "geometrie",
+          "difficulty": 1,
+          "question": "Périmètre d'un carré de côté 5 cm ?",
+          "choices": [
+            "20 cm",
+            "25 cm",
+            "10 cm",
+            "15 cm"
+          ],
+          "answer": 0,
+          "explanation": "Périmètre = 4 × côté = 4 × 5 = 20 cm (25 cm² serait l'aire)."
+        },
+        {
+          "id": "m-geo-3",
+          "topic": "geometrie",
+          "difficulty": 2,
+          "question": "Aire d'un triangle de base 8 cm et de hauteur 5 cm ?",
+          "choices": [
+            "40 cm²",
+            "13 cm²",
+            "20 cm²",
+            "26 cm²"
+          ],
+          "answer": 2,
+          "explanation": "Aire = base × hauteur ÷ 2 = 8 × 5 ÷ 2 = 20 cm²."
+        },
+        {
+          "id": "m-geo-4",
+          "topic": "geometrie",
+          "difficulty": 2,
+          "question": "Un triangle rectangle a des côtés de l'angle droit de 6 cm et 8 cm. Son hypoténuse mesure :",
+          "choices": [
+            "14 cm",
+            "10 cm",
+            "12 cm",
+            "9 cm"
+          ],
+          "answer": 1,
+          "explanation": "Pythagore : 6² + 8² = 36 + 64 = 100, donc l'hypoténuse vaut √100 = 10 cm."
+        },
+        {
+          "id": "m-geo-5",
+          "topic": "geometrie",
+          "difficulty": 3,
+          "question": "Aire d'un disque de rayon 3 cm (π ≈ 3,14) ?",
+          "choices": [
+            "18,84 cm²",
+            "9,42 cm²",
+            "113,04 cm²",
+            "28,26 cm²"
+          ],
+          "answer": 3,
+          "explanation": "Aire = π × r² = 3,14 × 9 = 28,26 cm² (18,84 cm est le périmètre)."
+        },
+        {
+          "id": "m-geo-6",
+          "topic": "geometrie",
+          "difficulty": 3,
+          "question": "Volume d'un cylindre de rayon 2 cm et de hauteur 5 cm ?",
+          "choices": [
+            "20π cm³",
+            "10π cm³",
+            "40π cm³",
+            "25π cm³"
+          ],
+          "answer": 0,
+          "explanation": "Volume = π × r² × h = π × 4 × 5 = 20π cm³."
+        },
+        {
+          "id": "m-pro-1",
+          "topic": "proportionnalite",
+          "difficulty": 1,
+          "question": "3 cahiers coûtent 15 DH. Combien coûtent 5 cahiers ?",
+          "choices": [
+            "20 DH",
+            "30 DH",
+            "25 DH",
+            "75 DH"
+          ],
+          "answer": 2,
+          "explanation": "Un cahier coûte 15 ÷ 3 = 5 DH, donc 5 cahiers coûtent 25 DH."
+        },
+        {
+          "id": "m-pro-2",
+          "topic": "proportionnalite",
+          "difficulty": 1,
+          "question": "10 % de 200 = ?",
+          "choices": [
+            "2",
+            "20",
+            "10",
+            "100"
+          ],
+          "answer": 1,
+          "explanation": "10 % de 200 = 200 × 10 ÷ 100 = 20."
+        },
+        {
+          "id": "m-pro-3",
+          "topic": "proportionnalite",
+          "difficulty": 2,
+          "question": "Un article coûte 80 DH. Avec une réduction de 25 %, il coûte :",
+          "choices": [
+            "60 DH",
+            "55 DH",
+            "20 DH",
+            "75 DH"
+          ],
+          "answer": 0,
+          "explanation": "25 % de 80 = 20 DH de réduction, donc 80 − 20 = 60 DH."
+        },
+        {
+          "id": "m-pro-4",
+          "topic": "proportionnalite",
+          "difficulty": 2,
+          "question": "Sur une carte à l'échelle 1/50 000, 4 cm représentent :",
+          "choices": [
+            "200 m",
+            "20 km",
+            "12,5 km",
+            "2 km"
+          ],
+          "answer": 3,
+          "explanation": "4 cm × 50 000 = 200 000 cm = 2 000 m = 2 km."
+        },
+        {
+          "id": "m-pro-5",
+          "topic": "proportionnalite",
+          "difficulty": 3,
+          "question": "Un prix augmente de 20 % puis baisse de 20 %. Au total, il a :",
+          "choices": [
+            "Pas changé",
+            "Augmenté de 4 %",
+            "Baissé de 4 %",
+            "Baissé de 2 %"
+          ],
+          "answer": 2,
+          "explanation": "1,20 × 0,80 = 0,96 : le prix final vaut 96 % du prix initial, soit une baisse de 4 %."
+        },
+        {
+          "id": "m-pro-6",
+          "topic": "proportionnalite",
+          "difficulty": 3,
+          "question": "Une voiture roule à 90 km/h. Combien de temps pour parcourir 135 km ?",
+          "choices": [
+            "1 h 35 min",
+            "1 h 30 min",
+            "1 h 45 min",
+            "2 h"
+          ],
+          "answer": 1,
+          "explanation": "Temps = distance ÷ vitesse = 135 ÷ 90 = 1,5 h, soit 1 h 30 min."
+        }
+      ]
+    },
+    {
+      "id": "francais",
+      "name": "Français",
+      "description": "Grammaire, conjugaison, orthographe, vocabulaire et analyse de texte (niveau collège).",
+      "topics": {
+        "grammaire": {
+          "name": "Grammaire",
+          "advice": "Revoir les classes de mots et les fonctions (sujet, COD, COI, attribut), puis les types de propositions subordonnées."
+        },
+        "conjugaison": {
+          "name": "Conjugaison",
+          "advice": "Revoir le présent, le passé composé et le futur des verbes fréquents, puis le subjonctif et le conditionnel passé."
+        },
+        "orthographe": {
+          "name": "Orthographe",
+          "advice": "Revoir les homophones (a/à, sa/ça, quelle/qu'elle) et l'accord du participe passé avec avoir et avec les verbes pronominaux."
+        },
+        "vocabulaire": {
+          "name": "Vocabulaire",
+          "advice": "Lire régulièrement et noter les mots nouveaux ; revoir synonymes, antonymes, préfixes et expressions imagées."
+        },
+        "analyse": {
+          "name": "Analyse de texte",
+          "advice": "Revoir les figures de style (comparaison, métaphore, oxymore, litote), les types de textes et le point de vue du narrateur."
+        }
+      },
+      "questions": [
+        {
+          "id": "f-gra-1",
+          "topic": "grammaire",
+          "difficulty": 1,
+          "question": "Dans « Le chat mange la souris », quel est le sujet ?",
+          "choices": [
+            "mange",
+            "la souris",
+            "Le chat",
+            "chat mange"
+          ],
+          "answer": 2,
+          "explanation": "C'est « le chat » qui fait l'action de manger : c'est le sujet."
+        },
+        {
+          "id": "f-gra-2",
+          "topic": "grammaire",
+          "difficulty": 1,
+          "question": "Le mot « rapidement » est :",
+          "choices": [
+            "un adjectif",
+            "un adverbe",
+            "un nom",
+            "un verbe"
+          ],
+          "answer": 1,
+          "explanation": "« Rapidement » modifie un verbe et est invariable : c'est un adverbe (souvent en -ment)."
+        },
+        {
+          "id": "f-gra-3",
+          "topic": "grammaire",
+          "difficulty": 2,
+          "question": "Dans « Il parle à sa mère », « à sa mère » est :",
+          "choices": [
+            "COD",
+            "CC de lieu",
+            "attribut du sujet",
+            "COI"
+          ],
+          "answer": 3,
+          "explanation": "On parle à quelqu'un : le complément est introduit par la préposition « à », c'est un COI."
+        },
+        {
+          "id": "f-gra-4",
+          "topic": "grammaire",
+          "difficulty": 2,
+          "question": "Dans « Elle semble fatiguée », « fatiguée » est :",
+          "choices": [
+            "attribut du sujet",
+            "COD",
+            "épithète",
+            "CC de manière"
+          ],
+          "answer": 0,
+          "explanation": "« Sembler » est un verbe d'état : « fatiguée » donne une qualité au sujet, c'est un attribut du sujet."
+        },
+        {
+          "id": "f-gra-5",
+          "topic": "grammaire",
+          "difficulty": 3,
+          "question": "Quelle phrase contient une proposition subordonnée relative ?",
+          "choices": [
+            "Je pense qu'il viendra.",
+            "Quand il pleut, je lis.",
+            "Le livre que tu m'as prêté est passionnant.",
+            "Il est parti parce qu'il était tard."
+          ],
+          "answer": 2,
+          "explanation": "« que tu m'as prêté » complète le nom « livre » : c'est une relative, introduite par le pronom relatif « que »."
+        },
+        {
+          "id": "f-gra-6",
+          "topic": "grammaire",
+          "difficulty": 3,
+          "question": "Dans « Je pense qu'il viendra », la subordonnée est :",
+          "choices": [
+            "relative",
+            "complétive (conjonctive)",
+            "circonstancielle de cause",
+            "interrogative indirecte"
+          ],
+          "answer": 1,
+          "explanation": "« qu'il viendra » est COD du verbe « penser » et commence par la conjonction « que » : c'est une complétive."
+        },
+        {
+          "id": "f-con-1",
+          "topic": "conjugaison",
+          "difficulty": 1,
+          "question": "Nous ___ (finir) nos devoirs. (présent)",
+          "choices": [
+            "finissons",
+            "finons",
+            "finirons",
+            "finissions"
+          ],
+          "answer": 0,
+          "explanation": "Les verbes du 2e groupe prennent -issons à « nous » au présent : nous finissons."
+        },
+        {
+          "id": "f-con-2",
+          "topic": "conjugaison",
+          "difficulty": 1,
+          "question": "Ils ___ (être) contents. (présent)",
+          "choices": [
+            "est",
+            "ont",
+            "sommes",
+            "sont"
+          ],
+          "answer": 3,
+          "explanation": "Être au présent : ils sont."
+        },
+        {
+          "id": "f-con-3",
+          "topic": "conjugaison",
+          "difficulty": 2,
+          "question": "Hier, je ___ (prendre) le bus. (passé composé)",
+          "choices": [
+            "suis pris",
+            "ai pris",
+            "ai prendu",
+            "prenais"
+          ],
+          "answer": 1,
+          "explanation": "« Prendre » se conjugue avec « avoir » et son participe passé est « pris » : j'ai pris."
+        },
+        {
+          "id": "f-con-4",
+          "topic": "conjugaison",
+          "difficulty": 2,
+          "question": "« Aller » au futur simple, avec « nous » :",
+          "choices": [
+            "nous allerons",
+            "nous irions",
+            "nous irons",
+            "nous allons"
+          ],
+          "answer": 2,
+          "explanation": "Le futur d'« aller » utilise le radical « ir- » : nous irons (« irions » est le conditionnel)."
+        },
+        {
+          "id": "f-con-5",
+          "topic": "conjugaison",
+          "difficulty": 3,
+          "question": "Il faut que tu ___ (venir) demain.",
+          "choices": [
+            "viennes",
+            "viens",
+            "viendras",
+            "venais"
+          ],
+          "answer": 0,
+          "explanation": "« Il faut que » est suivi du subjonctif : que tu viennes."
+        },
+        {
+          "id": "f-con-6",
+          "topic": "conjugaison",
+          "difficulty": 3,
+          "question": "Si j'avais su, je ___ (venir).",
+          "choices": [
+            "viendrais",
+            "étais venu",
+            "serai venu",
+            "serais venu"
+          ],
+          "answer": 3,
+          "explanation": "Si + plus-que-parfait entraîne le conditionnel passé : je serais venu."
+        },
+        {
+          "id": "f-ort-1",
+          "topic": "orthographe",
+          "difficulty": 1,
+          "question": "Quelle phrase est correctement écrite ?",
+          "choices": [
+            "Il à mangé.",
+            "Il a mangé.",
+            "Il as mangé.",
+            "Il a manger."
+          ],
+          "answer": 1,
+          "explanation": "« a » est le verbe avoir (on peut dire « avait mangé ») et après « avoir » on met le participe « mangé »."
+        },
+        {
+          "id": "f-ort-2",
+          "topic": "orthographe",
+          "difficulty": 1,
+          "question": "Complétez : « ___ maison est grande. »",
+          "choices": [
+            "Ça",
+            "S'a",
+            "Sa",
+            "Çà"
+          ],
+          "answer": 2,
+          "explanation": "« Sa » est un déterminant possessif devant un nom (on peut dire « ta maison »)."
+        },
+        {
+          "id": "f-ort-3",
+          "topic": "orthographe",
+          "difficulty": 2,
+          "question": "Les fleurs que j'ai ___ sont belles.",
+          "choices": [
+            "cueilli",
+            "cueillis",
+            "cueillie",
+            "cueillies"
+          ],
+          "answer": 3,
+          "explanation": "Avec « avoir », le participe s'accorde avec le COD placé avant : « que » = les fleurs (féminin pluriel)."
+        },
+        {
+          "id": "f-ort-4",
+          "topic": "orthographe",
+          "difficulty": 2,
+          "question": "Complétez : « ___ belle journée ! »",
+          "choices": [
+            "Quelle",
+            "Qu'elle",
+            "Quel",
+            "Quelles"
+          ],
+          "answer": 0,
+          "explanation": "Exclamation devant un nom féminin singulier : « Quelle ». « Qu'elle » = que + elle."
+        },
+        {
+          "id": "f-ort-5",
+          "topic": "orthographe",
+          "difficulty": 3,
+          "question": "Elles se sont ___ les mains.",
+          "choices": [
+            "lavées",
+            "lavés",
+            "lavé",
+            "laver"
+          ],
+          "answer": 2,
+          "explanation": "Le COD « les mains » est placé après le verbe : le participe ne s'accorde pas, « lavé »."
+        },
+        {
+          "id": "f-ort-6",
+          "topic": "orthographe",
+          "difficulty": 3,
+          "question": "« ___ tu fasses, je te soutiendrai. » (= quelle que soit la chose que tu fasses)",
+          "choices": [
+            "Quoique",
+            "Quoi que",
+            "Quoi qu'",
+            "Quoiques"
+          ],
+          "answer": 1,
+          "explanation": "« Quoi que » en deux mots signifie « quelle que soit la chose que ». « Quoique » en un mot signifie « bien que »."
+        },
+        {
+          "id": "f-voc-1",
+          "topic": "vocabulaire",
+          "difficulty": 1,
+          "question": "Quel est le synonyme de « content » ?",
+          "choices": [
+            "triste",
+            "fâché",
+            "joyeux",
+            "fatigué"
+          ],
+          "answer": 2,
+          "explanation": "« Joyeux » a le même sens que « content »."
+        },
+        {
+          "id": "f-voc-2",
+          "topic": "vocabulaire",
+          "difficulty": 1,
+          "question": "Quel est le contraire de « grand » ?",
+          "choices": [
+            "petit",
+            "haut",
+            "large",
+            "long"
+          ],
+          "answer": 0,
+          "explanation": "L'antonyme de « grand » est « petit »."
+        },
+        {
+          "id": "f-voc-3",
+          "topic": "vocabulaire",
+          "difficulty": 2,
+          "question": "Que signifie « éphémère » ?",
+          "choices": [
+            "très ancien",
+            "très lumineux",
+            "qui se répète",
+            "qui dure peu de temps"
+          ],
+          "answer": 3,
+          "explanation": "Une chose éphémère ne dure pas longtemps."
+        },
+        {
+          "id": "f-voc-4",
+          "topic": "vocabulaire",
+          "difficulty": 2,
+          "question": "Dans « invisible », le préfixe « in- » exprime :",
+          "choices": [
+            "la répétition",
+            "le contraire",
+            "l'excès",
+            "l'antériorité"
+          ],
+          "answer": 1,
+          "explanation": "« In- » indique le contraire : invisible = qui n'est pas visible."
+        },
+        {
+          "id": "f-voc-5",
+          "topic": "vocabulaire",
+          "difficulty": 3,
+          "question": "« Il pleut des cordes » est :",
+          "choices": [
+            "une comparaison",
+            "un euphémisme",
+            "une antithèse",
+            "une expression imagée (il pleut très fort)"
+          ],
+          "answer": 3,
+          "explanation": "C'est une expression imagée (idiomatique) qui signifie qu'il pleut très fort."
+        },
+        {
+          "id": "f-voc-6",
+          "topic": "vocabulaire",
+          "difficulty": 3,
+          "question": "Quel est l'antonyme de « prolixe » ?",
+          "choices": [
+            "concis",
+            "bavard",
+            "confus",
+            "prudent"
+          ],
+          "answer": 0,
+          "explanation": "« Prolixe » = qui parle ou écrit trop longuement ; le contraire est « concis »."
+        },
+        {
+          "id": "f-ana-1",
+          "topic": "analyse",
+          "difficulty": 1,
+          "question": "« Le soleil brillait, les oiseaux chantaient. » L'atmosphère est plutôt :",
+          "choices": [
+            "agréable",
+            "triste",
+            "effrayante",
+            "ennuyeuse"
+          ],
+          "answer": 0,
+          "explanation": "Le soleil et le chant des oiseaux créent une atmosphère agréable et joyeuse."
+        },
+        {
+          "id": "f-ana-2",
+          "topic": "analyse",
+          "difficulty": 1,
+          "question": "Dans « Je marchais seul dans la rue », qui raconte ?",
+          "choices": [
+            "un narrateur extérieur",
+            "le lecteur",
+            "le personnage lui-même",
+            "un témoin anonyme"
+          ],
+          "answer": 2,
+          "explanation": "Le récit est à la 1re personne (« je ») : le narrateur est aussi le personnage."
+        },
+        {
+          "id": "f-ana-3",
+          "topic": "analyse",
+          "difficulty": 2,
+          "question": "« Ses yeux brillaient comme deux étoiles » est :",
+          "choices": [
+            "une métaphore",
+            "une personnification",
+            "une comparaison",
+            "une hyperbole"
+          ],
+          "answer": 2,
+          "explanation": "Il y a un outil de comparaison (« comme ») : c'est une comparaison."
+        },
+        {
+          "id": "f-ana-4",
+          "topic": "analyse",
+          "difficulty": 2,
+          "question": "Un texte qui cherche à convaincre le lecteur est un texte :",
+          "choices": [
+            "narratif",
+            "argumentatif",
+            "descriptif",
+            "explicatif"
+          ],
+          "answer": 1,
+          "explanation": "Le texte argumentatif défend une thèse avec des arguments pour convaincre."
+        },
+        {
+          "id": "f-ana-5",
+          "topic": "analyse",
+          "difficulty": 3,
+          "question": "« Cette obscure clarté qui tombe des étoiles » (Corneille) contient :",
+          "choices": [
+            "une hyperbole",
+            "une litote",
+            "une anaphore",
+            "un oxymore"
+          ],
+          "answer": 3,
+          "explanation": "« Obscure clarté » associe deux termes de sens opposé : c'est un oxymore."
+        },
+        {
+          "id": "f-ana-6",
+          "topic": "analyse",
+          "difficulty": 3,
+          "question": "« Va, je ne te hais point » (Corneille) veut dire « je t'aime ». C'est :",
+          "choices": [
+            "une litote",
+            "une ironie",
+            "un euphémisme",
+            "une hyperbole"
+          ],
+          "answer": 0,
+          "explanation": "La litote dit moins pour faire entendre plus : « je ne te hais point » suggère un amour fort."
+        }
+      ]
+    },
+    {
+      "id": "iir_s5",
+      "name": "EMSI 3IIR · S5",
+      "description": "SQL/PL-SQL, POO C++, réseaux, Unix et développement web (3e année IIR, semestre 5).",
+      "topics": {
+        "sql": {
+          "name": "Bases de données (SQL, PL/SQL)",
+          "advice": "Revoir SELECT/GROUP BY/HAVING et les jointures, puis en PL/SQL : SELECT INTO et ses exceptions, curseurs, procédures/fonctions et triggers (:OLD / :NEW)."
+        },
+        "poo": {
+          "name": "POO (C++)",
+          "advice": "Revoir constructeurs/destructeur, encapsulation, héritage (public/protected/private), méthodes virtuelles et classes abstraites."
+        },
+        "reseaux": {
+          "name": "Réseaux informatiques",
+          "advice": "Revoir le modèle OSI, l'adressage IPv4 et le calcul de sous-réseaux (masques, nombre d'hôtes), ARP et les codages en bande de base."
+        },
+        "unix": {
+          "name": "Systèmes d'exploitation Unix",
+          "advice": "S'entraîner sur les commandes de base (ls, cp, mv, find, grep), les droits chmod en octal et les redirections/pipes."
+        },
+        "web": {
+          "name": "Développement web (JS, PHP)",
+          "advice": "Revoir let/const, == vs ===, le DOM (querySelector), les Promises/async-await, et en PHP les variables, formulaires et PDO avec requêtes préparées."
+        }
+      },
+      "questions": [
+        {
+          "id": "iir-sql-1",
+          "topic": "sql",
+          "difficulty": 1,
+          "question": "Quelle commande SQL ajoute une ligne dans une table ?",
+          "choices": [
+            "UPDATE",
+            "INSERT INTO",
+            "ALTER TABLE",
+            "ADD ROW"
+          ],
+          "answer": 1,
+          "explanation": "INSERT INTO table (...) VALUES (...) ajoute une ligne ; UPDATE modifie, ALTER change la structure."
+        },
+        {
+          "id": "iir-sql-2",
+          "topic": "sql",
+          "difficulty": 1,
+          "question": "Quelle clause filtre les groupes obtenus avec GROUP BY ?",
+          "choices": [
+            "WHERE",
+            "ORDER BY",
+            "HAVING",
+            "DISTINCT"
+          ],
+          "answer": 2,
+          "explanation": "WHERE filtre les lignes avant le regroupement, HAVING filtre les groupes après GROUP BY."
+        },
+        {
+          "id": "iir-sql-3",
+          "topic": "sql",
+          "difficulty": 2,
+          "question": "En PL/SQL, quelle exception est levée quand un SELECT ... INTO ne renvoie aucune ligne ?",
+          "choices": [
+            "TOO_MANY_ROWS",
+            "NO_DATA_FOUND",
+            "ZERO_DIVIDE",
+            "INVALID_CURSOR"
+          ],
+          "answer": 1,
+          "explanation": "SELECT INTO exige exactement une ligne : 0 ligne → NO_DATA_FOUND, plusieurs → TOO_MANY_ROWS."
+        },
+        {
+          "id": "iir-sql-4",
+          "topic": "sql",
+          "difficulty": 2,
+          "question": "Quel attribut de curseur indique que le dernier FETCH n'a rien ramené ?",
+          "choices": [
+            "%ROWCOUNT",
+            "%ISOPEN",
+            "%NOTFOUND",
+            "%TYPE"
+          ],
+          "answer": 2,
+          "explanation": "curseur%NOTFOUND vaut TRUE quand le dernier FETCH n'a pas trouvé de ligne : c'est la condition de sortie de boucle classique."
+        },
+        {
+          "id": "iir-sql-5",
+          "topic": "sql",
+          "difficulty": 3,
+          "question": "Dans un trigger FOR EACH ROW sur UPDATE, comment accède-t-on à l'ancienne valeur d'une colonne ?",
+          "choices": [
+            ":NEW.colonne",
+            ":OLD.colonne",
+            "PREVIOUS.colonne",
+            "colonne%OLD"
+          ],
+          "answer": 1,
+          "explanation": ":OLD contient les valeurs avant modification, :NEW les valeurs après. Un trigger INSERT n'a pas de :OLD utile."
+        },
+        {
+          "id": "iir-sql-6",
+          "topic": "sql",
+          "difficulty": 3,
+          "question": "Quelle différence principale entre une procédure et une fonction stockée PL/SQL ?",
+          "choices": [
+            "La fonction ne peut pas avoir de paramètres",
+            "La fonction retourne obligatoirement une valeur (RETURN)",
+            "La procédure est plus rapide",
+            "La procédure ne peut pas modifier de données"
+          ],
+          "answer": 1,
+          "explanation": "Une fonction retourne une valeur via RETURN et peut être utilisée dans une expression ; une procédure s'appelle comme une instruction."
+        },
+        {
+          "id": "iir-poo-1",
+          "topic": "poo",
+          "difficulty": 1,
+          "question": "En C++, quelle méthode porte le même nom que la classe et est appelée à la création d'un objet ?",
+          "choices": [
+            "Le destructeur",
+            "Le constructeur",
+            "L'accesseur",
+            "La méthode virtuelle"
+          ],
+          "answer": 1,
+          "explanation": "Le constructeur initialise l'objet à sa création ; le destructeur (~Classe) est appelé à sa destruction."
+        },
+        {
+          "id": "iir-poo-2",
+          "topic": "poo",
+          "difficulty": 1,
+          "question": "Quel principe consiste à cacher les attributs (private) et à y accéder par des méthodes ?",
+          "choices": [
+            "L'héritage",
+            "Le polymorphisme",
+            "L'encapsulation",
+            "La surcharge"
+          ],
+          "answer": 2,
+          "explanation": "L'encapsulation protège l'état interne : attributs private, accès contrôlé via getters/setters."
+        },
+        {
+          "id": "iir-poo-3",
+          "topic": "poo",
+          "difficulty": 2,
+          "question": "Quel mot-clé permet la liaison dynamique (polymorphisme) d'une méthode en C++ ?",
+          "choices": [
+            "static",
+            "virtual",
+            "const",
+            "inline"
+          ],
+          "answer": 1,
+          "explanation": "Une méthode virtual est résolue à l'exécution selon le type réel de l'objet pointé."
+        },
+        {
+          "id": "iir-poo-4",
+          "topic": "poo",
+          "difficulty": 2,
+          "question": "Avec class B : public A, un membre protected de A est dans B…",
+          "choices": [
+            "inaccessible",
+            "accessible dans B mais pas depuis l'extérieur",
+            "public",
+            "copié en private dans A"
+          ],
+          "answer": 1,
+          "explanation": "protected : accessible dans la classe et ses dérivées, mais pas depuis l'extérieur de la hiérarchie."
+        },
+        {
+          "id": "iir-poo-5",
+          "topic": "poo",
+          "difficulty": 3,
+          "question": "Qu'est-ce qui rend une classe abstraite en C++ ?",
+          "choices": [
+            "Le mot-clé abstract",
+            "Au moins une méthode virtuelle pure (= 0)",
+            "Un constructeur privé",
+            "L'absence d'attributs"
+          ],
+          "answer": 1,
+          "explanation": "virtual void f() = 0; est une méthode virtuelle pure : la classe ne peut alors plus être instanciée."
+        },
+        {
+          "id": "iir-poo-6",
+          "topic": "poo",
+          "difficulty": 3,
+          "question": "Quand faut-il écrire un constructeur de copie et un destructeur personnalisés ?",
+          "choices": [
+            "Jamais",
+            "Quand la classe gère une ressource allouée dynamiquement (new)",
+            "Seulement pour l'héritage",
+            "Quand la classe a des méthodes const"
+          ],
+          "answer": 1,
+          "explanation": "Avec un pointeur alloué par new, la copie par défaut est superficielle : il faut copie profonde + delete dans le destructeur (règle des trois)."
+        },
+        {
+          "id": "iir-reseaux-1",
+          "topic": "reseaux",
+          "difficulty": 1,
+          "question": "Combien de couches compte le modèle OSI ?",
+          "choices": [
+            "4",
+            "5",
+            "7",
+            "9"
+          ],
+          "answer": 2,
+          "explanation": "Le modèle OSI a 7 couches : physique, liaison, réseau, transport, session, présentation, application."
+        },
+        {
+          "id": "iir-reseaux-2",
+          "topic": "reseaux",
+          "difficulty": 1,
+          "question": "À quelle couche OSI appartient l'adresse IP ?",
+          "choices": [
+            "Liaison",
+            "Réseau",
+            "Transport",
+            "Application"
+          ],
+          "answer": 1,
+          "explanation": "IP est le protocole de la couche 3 (réseau) ; l'adresse MAC est en couche 2."
+        },
+        {
+          "id": "iir-reseaux-3",
+          "topic": "reseaux",
+          "difficulty": 2,
+          "question": "Combien d'adresses hôtes utilisables dans un réseau /26 ?",
+          "choices": [
+            "62",
+            "64",
+            "30",
+            "126"
+          ],
+          "answer": 0,
+          "explanation": "/26 laisse 6 bits hôtes : 2^6 = 64 adresses, moins le réseau et le broadcast = 62."
+        },
+        {
+          "id": "iir-reseaux-4",
+          "topic": "reseaux",
+          "difficulty": 2,
+          "question": "Quel protocole associe une adresse IP à une adresse MAC dans un réseau local ?",
+          "choices": [
+            "DNS",
+            "DHCP",
+            "ARP",
+            "ICMP"
+          ],
+          "answer": 2,
+          "explanation": "ARP diffuse « qui a cette IP ? » et récupère l'adresse MAC correspondante."
+        },
+        {
+          "id": "iir-reseaux-5",
+          "topic": "reseaux",
+          "difficulty": 3,
+          "question": "Quel masque correspond à /20 ?",
+          "choices": [
+            "255.255.240.0",
+            "255.255.224.0",
+            "255.255.255.240",
+            "255.255.248.0"
+          ],
+          "answer": 0,
+          "explanation": "/20 = 8+8+4 bits à 1 : le 3e octet vaut 11110000 = 240, donc 255.255.240.0."
+        },
+        {
+          "id": "iir-reseaux-6",
+          "topic": "reseaux",
+          "difficulty": 3,
+          "question": "Dans une transmission en bande de base, quel codage garantit une transition au milieu de chaque bit ?",
+          "choices": [
+            "NRZ",
+            "Manchester",
+            "RZ unipolaire",
+            "AMI"
+          ],
+          "answer": 1,
+          "explanation": "Le codage Manchester place une transition au milieu de chaque bit, ce qui facilite la synchronisation de l'horloge."
+        },
+        {
+          "id": "iir-unix-1",
+          "topic": "unix",
+          "difficulty": 1,
+          "question": "Quelle commande affiche le répertoire courant ?",
+          "choices": [
+            "ls",
+            "cd",
+            "pwd",
+            "whoami"
+          ],
+          "answer": 2,
+          "explanation": "pwd (print working directory) affiche le chemin absolu du répertoire courant."
+        },
+        {
+          "id": "iir-unix-2",
+          "topic": "unix",
+          "difficulty": 1,
+          "question": "Quelle commande copie un fichier ?",
+          "choices": [
+            "mv",
+            "cp",
+            "rm",
+            "cat"
+          ],
+          "answer": 1,
+          "explanation": "cp source destination copie ; mv déplace ou renomme."
+        },
+        {
+          "id": "iir-unix-3",
+          "topic": "unix",
+          "difficulty": 2,
+          "question": "Que donne chmod 754 fichier au groupe ?",
+          "choices": [
+            "rwx",
+            "r-x",
+            "r--",
+            "rw-"
+          ],
+          "answer": 1,
+          "explanation": "7=rwx (propriétaire), 5=r-x (groupe), 4=r-- (autres)."
+        },
+        {
+          "id": "iir-unix-4",
+          "topic": "unix",
+          "difficulty": 2,
+          "question": "Que fait la commande : grep -c \"erreur\" log.txt ?",
+          "choices": [
+            "Supprime les lignes contenant erreur",
+            "Compte les lignes contenant erreur",
+            "Affiche les lignes sans erreur",
+            "Remplace erreur"
+          ],
+          "answer": 1,
+          "explanation": "L'option -c de grep affiche le nombre de lignes correspondantes au lieu des lignes elles-mêmes."
+        },
+        {
+          "id": "iir-unix-5",
+          "topic": "unix",
+          "difficulty": 3,
+          "question": "Dans la commande ls -l | wc -l, à quoi sert le symbole | ?",
+          "choices": [
+            "Rediriger vers un fichier",
+            "Envoyer la sortie de ls -l en entrée de wc -l",
+            "Exécuter les deux commandes en parallèle sans lien",
+            "Lancer en arrière-plan"
+          ],
+          "answer": 1,
+          "explanation": "Le pipe | branche la sortie standard d'une commande sur l'entrée standard de la suivante."
+        },
+        {
+          "id": "iir-unix-6",
+          "topic": "unix",
+          "difficulty": 3,
+          "question": "Quelle commande trouve tous les fichiers .c sous /home modifiés depuis moins de 2 jours ?",
+          "choices": [
+            "find /home -name \"*.c\" -mtime -2",
+            "grep -r \"*.c\" /home -2",
+            "ls -R /home *.c -2",
+            "locate /home *.c -mtime 2"
+          ],
+          "answer": 0,
+          "explanation": "find chemin -name motif -mtime -N cherche les fichiers modifiés il y a moins de N jours."
+        },
+        {
+          "id": "iir-web-1",
+          "topic": "web",
+          "difficulty": 1,
+          "question": "Quel mot-clé JavaScript déclare une variable dont la référence ne peut pas être réaffectée ?",
+          "choices": [
+            "var",
+            "let",
+            "const",
+            "static"
+          ],
+          "answer": 2,
+          "explanation": "const empêche la réaffectation ; let permet de réaffecter ; var est l'ancienne déclaration à portée de fonction."
+        },
+        {
+          "id": "iir-web-2",
+          "topic": "web",
+          "difficulty": 1,
+          "question": "En PHP, comment commence le nom d'une variable ?",
+          "choices": [
+            "@",
+            "$",
+            "#",
+            "&"
+          ],
+          "answer": 1,
+          "explanation": "Toutes les variables PHP commencent par $, par exemple $nom."
+        },
+        {
+          "id": "iir-web-3",
+          "topic": "web",
+          "difficulty": 2,
+          "question": "Que renvoie l'expression JavaScript \"5\" === 5 ?",
+          "choices": [
+            "true",
+            "false",
+            "undefined",
+            "Erreur"
+          ],
+          "answer": 1,
+          "explanation": "=== compare valeur ET type : une chaîne n'est pas un nombre, donc false (alors que \"5\" == 5 vaut true)."
+        },
+        {
+          "id": "iir-web-4",
+          "topic": "web",
+          "difficulty": 2,
+          "question": "Quelle méthode JavaScript sélectionne le premier élément correspondant à un sélecteur CSS ?",
+          "choices": [
+            "document.getElementsByClassName",
+            "document.querySelector",
+            "document.querySelectorAll",
+            "document.find"
+          ],
+          "answer": 1,
+          "explanation": "querySelector renvoie le premier élément correspondant ; querySelectorAll renvoie tous les éléments."
+        },
+        {
+          "id": "iir-web-5",
+          "topic": "web",
+          "difficulty": 3,
+          "question": "En PHP avec PDO, pourquoi utiliser des requêtes préparées ($pdo->prepare + execute) ?",
+          "choices": [
+            "Pour accélérer l'affichage HTML",
+            "Pour se protéger des injections SQL",
+            "Pour éviter les sessions",
+            "Pour compresser les données"
+          ],
+          "answer": 1,
+          "explanation": "Les paramètres liés sont envoyés séparément de la requête : les données ne peuvent pas modifier le SQL."
+        },
+        {
+          "id": "iir-web-6",
+          "topic": "web",
+          "difficulty": 3,
+          "question": "Que fait le mot-clé await en JavaScript ?",
+          "choices": [
+            "Bloque tout le navigateur",
+            "Attend la résolution d'une Promise dans une fonction async",
+            "Crée un nouveau thread",
+            "Annule une requête fetch"
+          ],
+          "answer": 1,
+          "explanation": "await suspend la fonction async jusqu'à la résolution de la Promise, sans bloquer le reste de la page."
+        }
+      ]
+    },
+    {
+      "id": "iir_s6",
+      "name": "EMSI 3IIR · S6",
+      "description": "UML, Java, réseaux 2 (TCP/IP, routage), SQL Server (T-SQL) et modèles statistiques (3e année IIR, semestre 6).",
+      "topics": {
+        "uml": {
+          "name": "Conception orientée objet (UML)",
+          "advice": "Revoir les diagrammes de classes (associations, multiplicités, agrégation/composition), de séquence et de cas d'utilisation (include/extend)."
+        },
+        "java": {
+          "name": "Programmation Java",
+          "advice": "Revoir classes/objets, héritage (extends) et interfaces (implements), surcharge vs redéfinition, exceptions (try/catch, checked/unchecked) et collections."
+        },
+        "reseaux": {
+          "name": "Réseaux informatiques 2",
+          "advice": "Revoir TCP vs UDP, ports et handshake, adressage CIDR/sous-réseaux, routage statique/dynamique, ARP et ICMP."
+        },
+        "tsql": {
+          "name": "SQL Server (T-SQL)",
+          "advice": "Revoir variables (@), structures de contrôle, curseurs (DECLARE/OPEN/FETCH/CLOSE/DEALLOCATE), TRY...CATCH, transactions et triggers (inserted/deleted)."
+        },
+        "stats": {
+          "name": "Modèles statistiques",
+          "advice": "Revoir régression linéaire, K-means, arbres de décision/forêts aléatoires, validation croisée et surapprentissage."
+        }
+      },
+      "questions": [
+        {
+          "id": "iir_s6-uml-1",
+          "topic": "uml",
+          "difficulty": 1,
+          "question": "Quel diagramme UML représente les classes, leurs attributs, méthodes et relations ?",
+          "choices": [
+            "Diagramme de séquence",
+            "Diagramme de classes",
+            "Diagramme d'activités",
+            "Diagramme de déploiement"
+          ],
+          "answer": 1,
+          "explanation": "Le diagramme de classes décrit la structure statique : classes, attributs, opérations et relations."
+        },
+        {
+          "id": "iir_s6-uml-2",
+          "topic": "uml",
+          "difficulty": 1,
+          "question": "Dans un diagramme de cas d'utilisation, comment appelle-t-on l'entité externe qui interagit avec le système ?",
+          "choices": [
+            "Un objet",
+            "Un acteur",
+            "Un composant",
+            "Un nœud"
+          ],
+          "answer": 1,
+          "explanation": "Un acteur (personne ou système externe) interagit avec le système via des cas d'utilisation."
+        },
+        {
+          "id": "iir_s6-uml-3",
+          "topic": "uml",
+          "difficulty": 2,
+          "question": "Quelle relation UML (losange plein) signifie que la partie est détruite avec le tout ?",
+          "choices": [
+            "Agrégation",
+            "Composition",
+            "Généralisation",
+            "Dépendance"
+          ],
+          "answer": 1,
+          "explanation": "La composition (losange plein) est une agrégation forte : le cycle de vie des parties dépend du composite."
+        },
+        {
+          "id": "iir_s6-uml-4",
+          "topic": "uml",
+          "difficulty": 2,
+          "question": "Que représente la multiplicité 0..* à une extrémité d'association ?",
+          "choices": [
+            "Exactement zéro",
+            "Au plus un",
+            "Zéro ou plusieurs",
+            "Au moins un"
+          ],
+          "answer": 2,
+          "explanation": "0..* signifie « zéro, un ou plusieurs » objets associés."
+        },
+        {
+          "id": "iir_s6-uml-5",
+          "topic": "uml",
+          "difficulty": 3,
+          "question": "Quelle différence entre <<include>> et <<extend>> entre cas d'utilisation ?",
+          "choices": [
+            "Aucune",
+            "include est obligatoire à chaque exécution, extend est optionnel/conditionnel",
+            "extend est obligatoire, include optionnel",
+            "include ne s'utilise qu'avec les acteurs"
+          ],
+          "answer": 1,
+          "explanation": "Le cas inclus s'exécute toujours ; le cas d'extension ne s'ajoute que sous une condition (point d'extension)."
+        },
+        {
+          "id": "iir_s6-uml-6",
+          "topic": "uml",
+          "difficulty": 3,
+          "question": "Dans un diagramme de séquence, que représente un fragment combiné « alt » ?",
+          "choices": [
+            "Une boucle",
+            "Des alternatives selon des conditions (si/sinon)",
+            "Un message asynchrone",
+            "La destruction d'un objet"
+          ],
+          "answer": 1,
+          "explanation": "alt montre plusieurs opérandes gardés par des conditions ; un seul est exécuté. loop sert aux boucles."
+        },
+        {
+          "id": "iir_s6-java-1",
+          "topic": "java",
+          "difficulty": 1,
+          "question": "Quel mot-clé Java permet à une classe d'hériter d'une autre classe ?",
+          "choices": [
+            "implements",
+            "extends",
+            "inherits",
+            "super"
+          ],
+          "answer": 1,
+          "explanation": "class B extends A : B hérite de A. implements sert aux interfaces."
+        },
+        {
+          "id": "iir_s6-java-2",
+          "topic": "java",
+          "difficulty": 1,
+          "question": "Quelle est la méthode d'entrée d'un programme Java ?",
+          "choices": [
+            "public void start()",
+            "public static void main(String[] args)",
+            "static int main()",
+            "public run()"
+          ],
+          "answer": 1,
+          "explanation": "La JVM démarre le programme par public static void main(String[] args)."
+        },
+        {
+          "id": "iir_s6-java-3",
+          "topic": "java",
+          "difficulty": 2,
+          "question": "Une classe Java peut…",
+          "choices": [
+            "hériter de plusieurs classes",
+            "implémenter plusieurs interfaces",
+            "n'implémenter aucune méthode d'interface",
+            "hériter d'une interface avec extends uniquement"
+          ],
+          "answer": 1,
+          "explanation": "Java n'a pas d'héritage multiple de classes, mais une classe peut implémenter plusieurs interfaces."
+        },
+        {
+          "id": "iir_s6-java-4",
+          "topic": "java",
+          "difficulty": 2,
+          "question": "Quelle différence entre surcharge (overloading) et redéfinition (overriding) ?",
+          "choices": [
+            "Aucune",
+            "Surcharge : même nom, paramètres différents ; redéfinition : même signature dans une sous-classe",
+            "Surcharge : dans une sous-classe ; redéfinition : dans la même classe",
+            "La redéfinition change le type de retour librement"
+          ],
+          "answer": 1,
+          "explanation": "La surcharge se résout à la compilation selon les paramètres ; la redéfinition remplace la méthode héritée (liaison dynamique)."
+        },
+        {
+          "id": "iir_s6-java-5",
+          "topic": "java",
+          "difficulty": 3,
+          "question": "Quelle exception est « checked » (doit être déclarée ou capturée) ?",
+          "choices": [
+            "NullPointerException",
+            "ArithmeticException",
+            "IOException",
+            "ArrayIndexOutOfBoundsException"
+          ],
+          "answer": 2,
+          "explanation": "IOException hérite d'Exception (pas de RuntimeException) : le compilateur oblige à la traiter (try/catch ou throws)."
+        },
+        {
+          "id": "iir_s6-java-6",
+          "topic": "java",
+          "difficulty": 3,
+          "question": "Quelle collection garantit l'absence de doublons ?",
+          "choices": [
+            "ArrayList",
+            "LinkedList",
+            "HashSet",
+            "ArrayDeque"
+          ],
+          "answer": 2,
+          "explanation": "Un Set (HashSet, TreeSet…) n'accepte pas deux éléments égaux selon equals/hashCode."
+        },
+        {
+          "id": "iir_s6-reseaux-1",
+          "topic": "reseaux",
+          "difficulty": 1,
+          "question": "Quel protocole de transport est orienté connexion et fiable ?",
+          "choices": [
+            "UDP",
+            "TCP",
+            "IP",
+            "ICMP"
+          ],
+          "answer": 1,
+          "explanation": "TCP établit une connexion, numérote et acquitte les segments ; UDP est sans connexion."
+        },
+        {
+          "id": "iir_s6-reseaux-2",
+          "topic": "reseaux",
+          "difficulty": 1,
+          "question": "Quel port utilise HTTP par défaut ?",
+          "choices": [
+            "21",
+            "25",
+            "80",
+            "443"
+          ],
+          "answer": 2,
+          "explanation": "HTTP : 80 ; HTTPS : 443 ; SMTP : 25 ; FTP : 21."
+        },
+        {
+          "id": "iir_s6-reseaux-3",
+          "topic": "reseaux",
+          "difficulty": 2,
+          "question": "Quelles sont les étapes de l'établissement d'une connexion TCP ?",
+          "choices": [
+            "SYN, ACK",
+            "SYN, SYN-ACK, ACK",
+            "HELLO, ACK, FIN",
+            "REQ, REP"
+          ],
+          "answer": 1,
+          "explanation": "Le three-way handshake : SYN du client, SYN-ACK du serveur, ACK du client."
+        },
+        {
+          "id": "iir_s6-reseaux-4",
+          "topic": "reseaux",
+          "difficulty": 2,
+          "question": "Quel outil/protocole utilise ICMP pour tester l'accessibilité d'un hôte ?",
+          "choices": [
+            "ping",
+            "ftp",
+            "telnet",
+            "dhcp"
+          ],
+          "answer": 0,
+          "explanation": "ping envoie des ICMP Echo Request et attend des Echo Reply."
+        },
+        {
+          "id": "iir_s6-reseaux-5",
+          "topic": "reseaux",
+          "difficulty": 3,
+          "question": "On découpe 192.168.1.0/24 en sous-réseaux /27. Combien de sous-réseaux et d'hôtes par sous-réseau ?",
+          "choices": [
+            "4 sous-réseaux de 62 hôtes",
+            "8 sous-réseaux de 30 hôtes",
+            "16 sous-réseaux de 14 hôtes",
+            "8 sous-réseaux de 32 hôtes"
+          ],
+          "answer": 1,
+          "explanation": "/27 emprunte 3 bits : 2^3 = 8 sous-réseaux ; 5 bits hôtes : 2^5 − 2 = 30 hôtes."
+        },
+        {
+          "id": "iir_s6-reseaux-6",
+          "topic": "reseaux",
+          "difficulty": 3,
+          "question": "Quelle différence entre routage statique et routage dynamique (ex. RIP, OSPF) ?",
+          "choices": [
+            "Le statique s'adapte automatiquement aux pannes",
+            "Le dynamique échange des informations entre routeurs pour calculer les routes",
+            "Le statique utilise OSPF",
+            "Aucune"
+          ],
+          "answer": 1,
+          "explanation": "En statique, l'administrateur saisit les routes ; en dynamique, les routeurs les apprennent et les recalculent."
+        },
+        {
+          "id": "iir_s6-tsql-1",
+          "topic": "tsql",
+          "difficulty": 1,
+          "question": "En T-SQL, comment commence le nom d'une variable locale ?",
+          "choices": [
+            "$",
+            "@",
+            "#",
+            ":"
+          ],
+          "answer": 1,
+          "explanation": "DECLARE @total INT; — les variables locales commencent par @ (# désigne une table temporaire)."
+        },
+        {
+          "id": "iir_s6-tsql-2",
+          "topic": "tsql",
+          "difficulty": 1,
+          "question": "Quelle instruction T-SQL affiche un message dans la console ?",
+          "choices": [
+            "ECHO",
+            "PRINT",
+            "DISPLAY",
+            "OUTPUT"
+          ],
+          "answer": 1,
+          "explanation": "PRINT 'texte' affiche un message ; SELECT renvoie un jeu de résultats."
+        },
+        {
+          "id": "iir_s6-tsql-3",
+          "topic": "tsql",
+          "difficulty": 2,
+          "question": "Quel est l'ordre correct d'utilisation d'un curseur T-SQL ?",
+          "choices": [
+            "OPEN, DECLARE, FETCH, CLOSE",
+            "DECLARE, OPEN, FETCH, CLOSE, DEALLOCATE",
+            "FETCH, OPEN, CLOSE",
+            "DECLARE, FETCH, OPEN, DEALLOCATE"
+          ],
+          "answer": 1,
+          "explanation": "On déclare, ouvre, lit en boucle (WHILE @@FETCH_STATUS = 0), ferme puis libère le curseur."
+        },
+        {
+          "id": "iir_s6-tsql-4",
+          "topic": "tsql",
+          "difficulty": 2,
+          "question": "Comment intercepter une erreur en T-SQL ?",
+          "choices": [
+            "ON ERROR GOTO",
+            "BEGIN TRY ... END TRY BEGIN CATCH ... END CATCH",
+            "EXCEPTION WHEN OTHERS",
+            "TRY { } CATCH { }"
+          ],
+          "answer": 1,
+          "explanation": "SQL Server utilise BEGIN TRY / BEGIN CATCH ; ERROR_MESSAGE() donne le message dans le CATCH."
+        },
+        {
+          "id": "iir_s6-tsql-5",
+          "topic": "tsql",
+          "difficulty": 3,
+          "question": "Dans un trigger AFTER UPDATE de SQL Server, où trouve-t-on les anciennes valeurs ?",
+          "choices": [
+            "Dans la table inserted",
+            "Dans la table deleted",
+            "Dans :OLD",
+            "Dans @@ROWCOUNT"
+          ],
+          "answer": 1,
+          "explanation": "SQL Server fournit deleted (avant) et inserted (après) ; :OLD/:NEW sont la syntaxe Oracle."
+        },
+        {
+          "id": "iir_s6-tsql-6",
+          "topic": "tsql",
+          "difficulty": 3,
+          "question": "Que fait ROLLBACK TRANSACTION ?",
+          "choices": [
+            "Valide définitivement les modifications",
+            "Annule les modifications depuis BEGIN TRANSACTION",
+            "Crée un point de sauvegarde",
+            "Supprime la table"
+          ],
+          "answer": 1,
+          "explanation": "ROLLBACK annule tout le travail de la transaction en cours ; COMMIT le valide."
+        },
+        {
+          "id": "iir_s6-stats-1",
+          "topic": "stats",
+          "difficulty": 1,
+          "question": "La régression linéaire simple modélise…",
+          "choices": [
+            "une classe parmi plusieurs",
+            "une variable continue y en fonction d'une variable x (y = a·x + b)",
+            "des groupes sans étiquette",
+            "des images"
+          ],
+          "answer": 1,
+          "explanation": "Elle ajuste une droite y = a·x + b, souvent par moindres carrés."
+        },
+        {
+          "id": "iir_s6-stats-2",
+          "topic": "stats",
+          "difficulty": 1,
+          "question": "K-means est un algorithme…",
+          "choices": [
+            "supervisé de classification",
+            "non supervisé de clustering",
+            "de régression",
+            "de réduction de dimension uniquement"
+          ],
+          "answer": 1,
+          "explanation": "K-means regroupe des données non étiquetées en K clusters autour de centroïdes."
+        },
+        {
+          "id": "iir_s6-stats-3",
+          "topic": "stats",
+          "difficulty": 2,
+          "question": "À quoi sert la validation croisée (k-fold) ?",
+          "choices": [
+            "Augmenter la taille des données",
+            "Estimer la performance du modèle sur des données non vues",
+            "Normaliser les variables",
+            "Supprimer les valeurs manquantes"
+          ],
+          "answer": 1,
+          "explanation": "On entraîne k fois sur k−1 blocs et on teste sur le bloc restant, puis on moyenne les scores."
+        },
+        {
+          "id": "iir_s6-stats-4",
+          "topic": "stats",
+          "difficulty": 2,
+          "question": "Un modèle très bon sur l'entraînement mais mauvais sur le test souffre de…",
+          "choices": [
+            "sous-apprentissage",
+            "surapprentissage (overfitting)",
+            "biais nul",
+            "normalisation"
+          ],
+          "answer": 1,
+          "explanation": "Le surapprentissage : le modèle mémorise le bruit d'entraînement et généralise mal."
+        },
+        {
+          "id": "iir_s6-stats-5",
+          "topic": "stats",
+          "difficulty": 3,
+          "question": "Quel est l'intérêt d'une forêt aléatoire par rapport à un seul arbre de décision ?",
+          "choices": [
+            "Elle est toujours plus rapide",
+            "Elle réduit la variance en moyennant de nombreux arbres entraînés sur des échantillons différents",
+            "Elle n'a besoin d'aucune donnée",
+            "Elle supprime le besoin de variables"
+          ],
+          "answer": 1,
+          "explanation": "Le bagging + choix aléatoire des variables rend les arbres peu corrélés ; leur vote est plus stable."
+        },
+        {
+          "id": "iir_s6-stats-6",
+          "topic": "stats",
+          "difficulty": 3,
+          "question": "En K-means, comment choisit-on souvent K ?",
+          "choices": [
+            "Au hasard",
+            "Avec la méthode du coude (inertie intra-classe en fonction de K)",
+            "K = nombre de variables",
+            "K = 1 toujours"
+          ],
+          "answer": 1,
+          "explanation": "On trace l'inertie selon K et on choisit le « coude » où le gain devient faible."
+        }
+      ]
+    },
+    {
+      "id": "iir_s7",
+      "name": "EMSI 4IIR · S7",
+      "description": "Administration Oracle et Linux, Android, Java avancé et recherche opérationnelle (4e année IIR, semestre 7).",
+      "topics": {
+        "oracle": {
+          "name": "Administration Oracle",
+          "advice": "Revoir l'architecture : instance (SGA, processus d'arrière-plan) vs base (fichiers de données, redo, contrôle), démarrage/arrêt, SPFILE/PFILE, utilisateurs et privilèges."
+        },
+        "linux": {
+          "name": "Administration Unix/Linux",
+          "advice": "Revoir la gestion des utilisateurs/groupes (useradd, /etc/passwd), droits et propriétaires, processus (ps, kill), services et cron."
+        },
+        "android": {
+          "name": "Développement mobile (Android)",
+          "advice": "Revoir le cycle de vie d'une Activity, les Intents, le Manifest, les layouts et la persistance (SharedPreferences, SQLite/Room)."
+        },
+        "java": {
+          "name": "Java avancé",
+          "advice": "Revoir interfaces et classes abstraites, généricité, collections (List/Set/Map), flux de fichiers et interfaces graphiques."
+        },
+        "ro": {
+          "name": "Recherche opérationnelle",
+          "advice": "Revoir la théorie des graphes : plus court chemin (Dijkstra, Bellman-Ford), arbre couvrant minimal (Kruskal, Prim) et programmation linéaire."
+        }
+      },
+      "questions": [
+        {
+          "id": "iir_s7-oracle-1",
+          "topic": "oracle",
+          "difficulty": 1,
+          "question": "Une instance Oracle est composée de…",
+          "choices": [
+            "fichiers de données et fichiers redo",
+            "la mémoire (SGA) et les processus d'arrière-plan",
+            "uniquement des tables",
+            "le listener seul"
+          ],
+          "answer": 1,
+          "explanation": "Instance = SGA + processus (DBWn, LGWR, SMON…). La base, ce sont les fichiers sur disque."
+        },
+        {
+          "id": "iir_s7-oracle-2",
+          "topic": "oracle",
+          "difficulty": 1,
+          "question": "Quel fichier enregistre toutes les modifications pour permettre la récupération ?",
+          "choices": [
+            "Le fichier d'alerte",
+            "Les fichiers redo log",
+            "Le fichier de mots de passe",
+            "Le tnsnames.ora"
+          ],
+          "answer": 1,
+          "explanation": "Les redo logs (écrits par LGWR) conservent les changements pour rejouer les transactions après incident."
+        },
+        {
+          "id": "iir_s7-oracle-3",
+          "topic": "oracle",
+          "difficulty": 2,
+          "question": "Dans quel ordre la base passe-t-elle au démarrage (STARTUP) ?",
+          "choices": [
+            "OPEN → MOUNT → NOMOUNT",
+            "NOMOUNT → MOUNT → OPEN",
+            "MOUNT → OPEN → NOMOUNT",
+            "OPEN directement"
+          ],
+          "answer": 1,
+          "explanation": "NOMOUNT lit le fichier de paramètres et démarre l'instance, MOUNT lit le control file, OPEN ouvre les fichiers de données."
+        },
+        {
+          "id": "iir_s7-oracle-4",
+          "topic": "oracle",
+          "difficulty": 2,
+          "question": "Quel processus écrit les blocs modifiés du buffer cache vers les fichiers de données ?",
+          "choices": [
+            "LGWR",
+            "DBWn",
+            "PMON",
+            "ARCn"
+          ],
+          "answer": 1,
+          "explanation": "DBWn (Database Writer) écrit les blocs « sales » ; LGWR écrit le redo log buffer."
+        },
+        {
+          "id": "iir_s7-oracle-5",
+          "topic": "oracle",
+          "difficulty": 3,
+          "question": "Quelle différence entre SPFILE et PFILE ?",
+          "choices": [
+            "Aucune",
+            "SPFILE est binaire et modifiable par ALTER SYSTEM ... SCOPE=SPFILE ; PFILE est un fichier texte édité à la main",
+            "PFILE est binaire",
+            "SPFILE contient les données des tables"
+          ],
+          "answer": 1,
+          "explanation": "Le SPFILE (serveur, binaire) persiste les changements faits par ALTER SYSTEM ; le PFILE (init.ora) est textuel."
+        },
+        {
+          "id": "iir_s7-oracle-6",
+          "topic": "oracle",
+          "difficulty": 3,
+          "question": "Quelle commande donne à un utilisateur le droit de se connecter ?",
+          "choices": [
+            "GRANT CONNECT SESSION",
+            "GRANT CREATE SESSION TO user",
+            "ALTER USER user LOGIN",
+            "GRANT LOGIN TO user"
+          ],
+          "answer": 1,
+          "explanation": "Le privilège système CREATE SESSION est nécessaire pour ouvrir une session."
+        },
+        {
+          "id": "iir_s7-linux-1",
+          "topic": "linux",
+          "difficulty": 1,
+          "question": "Quelle commande crée un nouvel utilisateur ?",
+          "choices": [
+            "adduser -g",
+            "useradd",
+            "mkuser",
+            "newuser"
+          ],
+          "answer": 1,
+          "explanation": "useradd (ou adduser sur Debian) crée le compte ; passwd lui donne un mot de passe."
+        },
+        {
+          "id": "iir_s7-linux-2",
+          "topic": "linux",
+          "difficulty": 1,
+          "question": "Quel fichier liste les comptes utilisateurs ?",
+          "choices": [
+            "/etc/group",
+            "/etc/passwd",
+            "/etc/hosts",
+            "/etc/fstab"
+          ],
+          "answer": 1,
+          "explanation": "/etc/passwd contient les comptes ; les mots de passe chiffrés sont dans /etc/shadow."
+        },
+        {
+          "id": "iir_s7-linux-3",
+          "topic": "linux",
+          "difficulty": 2,
+          "question": "Quelle commande change le propriétaire d'un fichier ?",
+          "choices": [
+            "chmod",
+            "chown",
+            "chgrp -R",
+            "umask"
+          ],
+          "answer": 1,
+          "explanation": "chown utilisateur:groupe fichier ; chmod change les droits."
+        },
+        {
+          "id": "iir_s7-linux-4",
+          "topic": "linux",
+          "difficulty": 2,
+          "question": "Comment terminer de force le processus de PID 1234 ?",
+          "choices": [
+            "stop 1234",
+            "kill -9 1234",
+            "end 1234",
+            "ps -k 1234"
+          ],
+          "answer": 1,
+          "explanation": "kill -9 envoie SIGKILL ; kill seul envoie SIGTERM (arrêt propre)."
+        },
+        {
+          "id": "iir_s7-linux-5",
+          "topic": "linux",
+          "difficulty": 3,
+          "question": "Dans crontab, que signifie la ligne « 0 2 * * 1 /backup.sh » ?",
+          "choices": [
+            "Toutes les 2 minutes",
+            "À 2h00 chaque lundi",
+            "Le 2 de chaque mois",
+            "À 0h02 chaque jour"
+          ],
+          "answer": 1,
+          "explanation": "Champs : minute heure jour-du-mois mois jour-de-semaine ; 1 = lundi."
+        },
+        {
+          "id": "iir_s7-linux-6",
+          "topic": "linux",
+          "difficulty": 3,
+          "question": "Quel est l'effet de umask 022 sur un nouveau fichier (base 666) ?",
+          "choices": [
+            "Droits 666",
+            "Droits 644",
+            "Droits 755",
+            "Droits 600"
+          ],
+          "answer": 1,
+          "explanation": "666 − 022 = 644 : rw-r--r--."
+        },
+        {
+          "id": "iir_s7-android-1",
+          "topic": "android",
+          "difficulty": 1,
+          "question": "Quel fichier déclare les activités et permissions d'une application Android ?",
+          "choices": [
+            "build.gradle",
+            "AndroidManifest.xml",
+            "strings.xml",
+            "MainActivity.java"
+          ],
+          "answer": 1,
+          "explanation": "Le Manifest déclare composants, permissions et activité de lancement."
+        },
+        {
+          "id": "iir_s7-android-2",
+          "topic": "android",
+          "difficulty": 1,
+          "question": "Quelle méthode est appelée à la création d'une Activity ?",
+          "choices": [
+            "onStart()",
+            "onCreate()",
+            "onResume()",
+            "onInit()"
+          ],
+          "answer": 1,
+          "explanation": "onCreate() initialise l'activité (setContentView…), puis onStart() et onResume()."
+        },
+        {
+          "id": "iir_s7-android-3",
+          "topic": "android",
+          "difficulty": 2,
+          "question": "À quoi sert un Intent ?",
+          "choices": [
+            "Stocker des données",
+            "Lancer un composant (activité, service) et transmettre des données",
+            "Dessiner l'interface",
+            "Gérer la base SQLite"
+          ],
+          "answer": 1,
+          "explanation": "Un Intent explicite ou implicite démarre un composant ; putExtra transmet des données."
+        },
+        {
+          "id": "iir_s7-android-4",
+          "topic": "android",
+          "difficulty": 2,
+          "question": "Quel moyen est le plus adapté pour sauvegarder une préférence simple (ex. thème) ?",
+          "choices": [
+            "SQLite",
+            "SharedPreferences",
+            "Un fichier PDF",
+            "Un Intent"
+          ],
+          "answer": 1,
+          "explanation": "SharedPreferences stocke des paires clé/valeur légères."
+        },
+        {
+          "id": "iir_s7-android-5",
+          "topic": "android",
+          "difficulty": 3,
+          "question": "Que se passe-t-il par défaut lors d'une rotation de l'écran ?",
+          "choices": [
+            "Rien",
+            "L'activité est détruite puis recréée",
+            "L'application se ferme",
+            "Seul onPause() est appelé"
+          ],
+          "answer": 1,
+          "explanation": "Le changement de configuration détruit et recrée l'activité : il faut sauvegarder l'état (onSaveInstanceState/ViewModel)."
+        },
+        {
+          "id": "iir_s7-android-6",
+          "topic": "android",
+          "difficulty": 3,
+          "question": "Pourquoi ne faut-il pas faire d'appel réseau sur le thread principal (UI) ?",
+          "choices": [
+            "C'est interdit par Java",
+            "Cela bloque l'interface et provoque NetworkOnMainThreadException/ANR",
+            "Cela consomme de la batterie seulement",
+            "Le réseau ne fonctionne que la nuit"
+          ],
+          "answer": 1,
+          "explanation": "Le thread UI doit rester réactif ; on utilise un thread, des coroutines ou un executor."
+        },
+        {
+          "id": "iir_s7-java-1",
+          "topic": "java",
+          "difficulty": 1,
+          "question": "Une classe abstraite Java…",
+          "choices": [
+            "peut être instanciée",
+            "ne peut pas être instanciée directement",
+            "ne peut contenir aucune méthode concrète",
+            "est obligatoirement final"
+          ],
+          "answer": 1,
+          "explanation": "abstract empêche l'instanciation ; elle peut contenir des méthodes concrètes et abstraites."
+        },
+        {
+          "id": "iir_s7-java-2",
+          "topic": "java",
+          "difficulty": 1,
+          "question": "Quelle collection associe des clés à des valeurs ?",
+          "choices": [
+            "List",
+            "Set",
+            "Map",
+            "Queue"
+          ],
+          "answer": 2,
+          "explanation": "Map (HashMap, TreeMap) stocke des paires clé → valeur."
+        },
+        {
+          "id": "iir_s7-java-3",
+          "topic": "java",
+          "difficulty": 2,
+          "question": "Que permet la généricité, par exemple List<String> ?",
+          "choices": [
+            "Accélérer la JVM",
+            "Vérifier les types à la compilation et éviter les casts",
+            "Stocker des types primitifs directement",
+            "Créer des threads"
+          ],
+          "answer": 1,
+          "explanation": "Le compilateur vérifie que seuls des String sont ajoutés ; pas besoin de cast à la lecture."
+        },
+        {
+          "id": "iir_s7-java-4",
+          "topic": "java",
+          "difficulty": 2,
+          "question": "Quelle classe lit un fichier texte ligne par ligne efficacement ?",
+          "choices": [
+            "FileOutputStream",
+            "BufferedReader",
+            "PrintWriter",
+            "ObjectOutputStream"
+          ],
+          "answer": 1,
+          "explanation": "new BufferedReader(new FileReader(f)).readLine() lit ligne par ligne avec tampon."
+        },
+        {
+          "id": "iir_s7-java-5",
+          "topic": "java",
+          "difficulty": 3,
+          "question": "Pour utiliser des objets comme clés d'un HashMap, il faut redéfinir correctement…",
+          "choices": [
+            "toString()",
+            "equals() et hashCode()",
+            "clone()",
+            "finalize()"
+          ],
+          "answer": 1,
+          "explanation": "Deux clés égales selon equals doivent avoir le même hashCode, sinon la Map ne les retrouve pas."
+        },
+        {
+          "id": "iir_s7-java-6",
+          "topic": "java",
+          "difficulty": 3,
+          "question": "Depuis Java 8, une interface peut contenir…",
+          "choices": [
+            "uniquement des constantes",
+            "des méthodes default et static avec un corps",
+            "des constructeurs",
+            "des attributs d'instance"
+          ],
+          "answer": 1,
+          "explanation": "Java 8 a ajouté les méthodes default (implémentation par défaut) et static dans les interfaces."
+        },
+        {
+          "id": "iir_s7-ro-1",
+          "topic": "ro",
+          "difficulty": 1,
+          "question": "L'algorithme de Dijkstra calcule…",
+          "choices": [
+            "un arbre couvrant minimal",
+            "les plus courts chemins depuis une source (poids positifs)",
+            "un flot maximal",
+            "une coloration de graphe"
+          ],
+          "answer": 1,
+          "explanation": "Dijkstra donne les plus courts chemins d'une source vers tous les sommets si les poids sont ≥ 0."
+        },
+        {
+          "id": "iir_s7-ro-2",
+          "topic": "ro",
+          "difficulty": 1,
+          "question": "Un arbre couvrant d'un graphe connexe à n sommets possède…",
+          "choices": [
+            "n arêtes",
+            "n − 1 arêtes",
+            "n + 1 arêtes",
+            "2n arêtes"
+          ],
+          "answer": 1,
+          "explanation": "Un arbre à n sommets a toujours n − 1 arêtes et aucun cycle."
+        },
+        {
+          "id": "iir_s7-ro-3",
+          "topic": "ro",
+          "difficulty": 2,
+          "question": "Quel algorithme construit un arbre couvrant minimal en triant les arêtes par poids croissant ?",
+          "choices": [
+            "Dijkstra",
+            "Kruskal",
+            "Bellman-Ford",
+            "Ford-Fulkerson"
+          ],
+          "answer": 1,
+          "explanation": "Kruskal ajoute les arêtes les plus légères sans créer de cycle ; Prim fait croître un arbre depuis un sommet."
+        },
+        {
+          "id": "iir_s7-ro-4",
+          "topic": "ro",
+          "difficulty": 2,
+          "question": "Quand faut-il préférer Bellman-Ford à Dijkstra ?",
+          "choices": [
+            "Quand le graphe n'est pas orienté",
+            "Quand il existe des arcs de poids négatif",
+            "Quand le graphe est petit",
+            "Jamais"
+          ],
+          "answer": 1,
+          "explanation": "Bellman-Ford gère les poids négatifs et détecte les circuits absorbants."
+        },
+        {
+          "id": "iir_s7-ro-5",
+          "topic": "ro",
+          "difficulty": 3,
+          "question": "En programmation linéaire, où se trouve l'optimum d'un problème borné ?",
+          "choices": [
+            "Au centre de la région réalisable",
+            "En un sommet de la région réalisable",
+            "Hors de la région réalisable",
+            "Toujours à l'origine"
+          ],
+          "answer": 1,
+          "explanation": "C'est pourquoi la méthode graphique et le simplexe examinent les sommets du polyèdre."
+        },
+        {
+          "id": "iir_s7-ro-6",
+          "topic": "ro",
+          "difficulty": 3,
+          "question": "Dans le simplexe, quel est le rôle d'une variable d'écart ?",
+          "choices": [
+            "Rendre la fonction objectif non linéaire",
+            "Transformer une inégalité ≤ en égalité",
+            "Supprimer une contrainte",
+            "Diviser par zéro"
+          ],
+          "answer": 1,
+          "explanation": "x1 + x2 ≤ 10 devient x1 + x2 + e1 = 10 avec e1 ≥ 0."
+        }
+      ]
+    },
+    {
+      "id": "iir_s9",
+      "name": "EMSI 5IIR · S9",
+      "description": "J2EE/Spring Boot, Data Mining, Deep Learning, sécurité des SI et Oracle SQL Tuning (5e année IIR, semestre 9).",
+      "topics": {
+        "jee": {
+          "name": "J2EE (Spring Boot, microservices)",
+          "advice": "Revoir l'inversion de contrôle et l'injection de dépendances, les annotations Spring (@RestController, @Service, @Autowired), JPA, REST et les microservices (Gateway, Discovery, OpenFeign)."
+        },
+        "dm": {
+          "name": "Data Mining et Big Data",
+          "advice": "Revoir le prétraitement (valeurs manquantes, normalisation), KNN, classification vs clustering et les métriques (précision, rappel, matrice de confusion)."
+        },
+        "dl": {
+          "name": "Deep Learning",
+          "advice": "Revoir le perceptron et le MLP, les fonctions d'activation, la rétropropagation, les CNN (convolution, pooling) et la régularisation (dropout)."
+        },
+        "secu": {
+          "name": "Sécurité des SI",
+          "advice": "Revoir la triade CIA, les attaques courantes (phishing, DoS, injection SQL, MITM), la cryptographie symétrique/asymétrique et ISO 27001."
+        },
+        "tuning": {
+          "name": "Oracle SQL Tuning",
+          "advice": "Revoir le plan d'exécution (EXPLAIN PLAN), les types d'index (B-tree, bitmap), les statistiques, les hints et les méthodes de jointure."
+        }
+      },
+      "questions": [
+        {
+          "id": "iir_s9-jee-1",
+          "topic": "jee",
+          "difficulty": 1,
+          "question": "Quelle annotation Spring déclare un contrôleur qui renvoie directement du JSON ?",
+          "choices": [
+            "@Controller",
+            "@RestController",
+            "@Service",
+            "@Entity"
+          ],
+          "answer": 1,
+          "explanation": "@RestController = @Controller + @ResponseBody : les retours sont sérialisés (JSON)."
+        },
+        {
+          "id": "iir_s9-jee-2",
+          "topic": "jee",
+          "difficulty": 1,
+          "question": "Quel verbe HTTP est normalement utilisé pour créer une ressource dans une API REST ?",
+          "choices": [
+            "GET",
+            "POST",
+            "DELETE",
+            "HEAD"
+          ],
+          "answer": 1,
+          "explanation": "POST crée ; GET lit ; PUT/PATCH modifient ; DELETE supprime."
+        },
+        {
+          "id": "iir_s9-jee-3",
+          "topic": "jee",
+          "difficulty": 2,
+          "question": "Que signifie l'injection de dépendances (IoC) ?",
+          "choices": [
+            "L'objet crée lui-même ses dépendances avec new",
+            "Le conteneur fournit les dépendances à l'objet",
+            "On injecte du SQL",
+            "Les dépendances sont téléchargées par Maven"
+          ],
+          "answer": 1,
+          "explanation": "Le conteneur Spring instancie les beans et les injecte (@Autowired, constructeur), ce qui découple le code."
+        },
+        {
+          "id": "iir_s9-jee-4",
+          "topic": "jee",
+          "difficulty": 2,
+          "question": "Quelle annotation JPA marque une classe comme table persistée ?",
+          "choices": [
+            "@Table seule",
+            "@Entity",
+            "@Bean",
+            "@Repository"
+          ],
+          "answer": 1,
+          "explanation": "@Entity rend la classe persistante ; @Id marque la clé primaire."
+        },
+        {
+          "id": "iir_s9-jee-5",
+          "topic": "jee",
+          "difficulty": 3,
+          "question": "Dans une architecture microservices Spring Cloud, à quoi sert Eureka (Discovery) ?",
+          "choices": [
+            "À stocker les logs",
+            "À enregistrer les services et permettre de les retrouver par leur nom",
+            "À chiffrer les mots de passe",
+            "À compiler les services"
+          ],
+          "answer": 1,
+          "explanation": "Chaque microservice s'enregistre ; la Gateway et les clients (OpenFeign) le trouvent par nom."
+        },
+        {
+          "id": "iir_s9-jee-6",
+          "topic": "jee",
+          "difficulty": 3,
+          "question": "Quel est le rôle de Resilience4J (circuit breaker) ?",
+          "choices": [
+            "Accélérer la base",
+            "Couper les appels vers un service défaillant et fournir un fallback",
+            "Gérer les sessions HTTP",
+            "Générer la documentation"
+          ],
+          "answer": 1,
+          "explanation": "Le circuit breaker évite les pannes en cascade en ouvrant le circuit après trop d'échecs."
+        },
+        {
+          "id": "iir_s9-dm-1",
+          "topic": "dm",
+          "difficulty": 1,
+          "question": "La classification est une tâche…",
+          "choices": [
+            "non supervisée",
+            "supervisée",
+            "sans données",
+            "de compression"
+          ],
+          "answer": 1,
+          "explanation": "On apprend à prédire une classe à partir d'exemples étiquetés ; le clustering est non supervisé."
+        },
+        {
+          "id": "iir_s9-dm-2",
+          "topic": "dm",
+          "difficulty": 1,
+          "question": "Que fait l'algorithme KNN pour classer un nouveau point ?",
+          "choices": [
+            "Il trace une droite",
+            "Il prend la classe majoritaire parmi ses k plus proches voisins",
+            "Il crée des clusters",
+            "Il calcule une moyenne mobile"
+          ],
+          "answer": 1,
+          "explanation": "KNN compare les distances aux exemples d'entraînement et vote parmi les k voisins."
+        },
+        {
+          "id": "iir_s9-dm-3",
+          "topic": "dm",
+          "difficulty": 2,
+          "question": "Pourquoi normaliser les variables avant KNN ou K-means ?",
+          "choices": [
+            "Pour réduire le nombre de lignes",
+            "Pour qu'une variable à grande échelle ne domine pas la distance",
+            "Pour supprimer les classes",
+            "Ce n'est jamais utile"
+          ],
+          "answer": 1,
+          "explanation": "Les distances sont sensibles à l'échelle : min-max ou standardisation mettent les variables à égalité."
+        },
+        {
+          "id": "iir_s9-dm-4",
+          "topic": "dm",
+          "difficulty": 2,
+          "question": "Le rappel (recall) d'une classe positive vaut…",
+          "choices": [
+            "TP/(TP+FP)",
+            "TP/(TP+FN)",
+            "TN/(TN+FP)",
+            "(TP+TN)/total"
+          ],
+          "answer": 1,
+          "explanation": "Rappel = vrais positifs / tous les positifs réels ; précision = TP/(TP+FP)."
+        },
+        {
+          "id": "iir_s9-dm-5",
+          "topic": "dm",
+          "difficulty": 3,
+          "question": "Sur un jeu très déséquilibré (99 % négatifs), pourquoi l'exactitude (accuracy) est-elle trompeuse ?",
+          "choices": [
+            "Elle est toujours de 0 %",
+            "Un modèle qui prédit toujours « négatif » obtient 99 %",
+            "Elle ignore les négatifs",
+            "Elle nécessite K-means"
+          ],
+          "answer": 1,
+          "explanation": "Il faut regarder précision, rappel, F1 ou la matrice de confusion."
+        },
+        {
+          "id": "iir_s9-dm-6",
+          "topic": "dm",
+          "difficulty": 3,
+          "question": "Quelle technique de prétraitement traite les valeurs manquantes sans supprimer de lignes ?",
+          "choices": [
+            "Le sur-échantillonnage",
+            "L'imputation (moyenne, médiane, mode…)",
+            "La normalisation",
+            "Le clustering"
+          ],
+          "answer": 1,
+          "explanation": "On remplace les valeurs manquantes par une estimation ; supprimer les lignes perd de l'information."
+        },
+        {
+          "id": "iir_s9-dl-1",
+          "topic": "dl",
+          "difficulty": 1,
+          "question": "Quelle fonction d'activation renvoie max(0, x) ?",
+          "choices": [
+            "Sigmoïde",
+            "ReLU",
+            "Tanh",
+            "Softmax"
+          ],
+          "answer": 1,
+          "explanation": "ReLU est simple et limite le problème du gradient qui disparaît."
+        },
+        {
+          "id": "iir_s9-dl-2",
+          "topic": "dl",
+          "difficulty": 1,
+          "question": "Quel type de réseau est le plus adapté aux images ?",
+          "choices": [
+            "RNN",
+            "CNN",
+            "Perceptron simple",
+            "K-means"
+          ],
+          "answer": 1,
+          "explanation": "Les CNN exploitent la structure spatiale par des convolutions."
+        },
+        {
+          "id": "iir_s9-dl-3",
+          "topic": "dl",
+          "difficulty": 2,
+          "question": "À quoi sert la rétropropagation (backpropagation) ?",
+          "choices": [
+            "Initialiser les poids",
+            "Calculer les gradients de l'erreur pour mettre à jour les poids",
+            "Augmenter les données",
+            "Choisir l'architecture"
+          ],
+          "answer": 1,
+          "explanation": "Elle applique la règle de dérivation en chaîne de la sortie vers l'entrée, puis la descente de gradient met à jour les poids."
+        },
+        {
+          "id": "iir_s9-dl-4",
+          "topic": "dl",
+          "difficulty": 2,
+          "question": "Quelle fonction de sortie donne des probabilités pour plusieurs classes ?",
+          "choices": [
+            "ReLU",
+            "Softmax",
+            "Linéaire",
+            "Step"
+          ],
+          "answer": 1,
+          "explanation": "Softmax transforme les scores en probabilités positives dont la somme vaut 1."
+        },
+        {
+          "id": "iir_s9-dl-5",
+          "topic": "dl",
+          "difficulty": 3,
+          "question": "Quel est le rôle d'une couche de pooling (ex. max pooling) dans un CNN ?",
+          "choices": [
+            "Ajouter des paramètres",
+            "Réduire la taille spatiale tout en gardant les caractéristiques dominantes",
+            "Normaliser les étiquettes",
+            "Remplacer la convolution"
+          ],
+          "answer": 1,
+          "explanation": "Le pooling sous-échantillonne : moins de calcul et une certaine invariance aux translations."
+        },
+        {
+          "id": "iir_s9-dl-6",
+          "topic": "dl",
+          "difficulty": 3,
+          "question": "Comment le dropout réduit-il le surapprentissage ?",
+          "choices": [
+            "En ajoutant des couches",
+            "En désactivant aléatoirement des neurones pendant l'entraînement",
+            "En augmentant le learning rate",
+            "En supprimant des données"
+          ],
+          "answer": 1,
+          "explanation": "Le réseau ne peut pas dépendre de neurones précis : il apprend des représentations plus robustes."
+        },
+        {
+          "id": "iir_s9-secu-1",
+          "topic": "secu",
+          "difficulty": 1,
+          "question": "Que signifie la triade CIA en sécurité ?",
+          "choices": [
+            "Contrôle, Identification, Audit",
+            "Confidentialité, Intégrité, Disponibilité",
+            "Chiffrement, Intrusion, Antivirus",
+            "Cloud, Internet, Accès"
+          ],
+          "answer": 1,
+          "explanation": "Confidentiality, Integrity, Availability : les trois objectifs fondamentaux."
+        },
+        {
+          "id": "iir_s9-secu-2",
+          "topic": "secu",
+          "difficulty": 1,
+          "question": "Un e-mail frauduleux imitant une banque pour voler des identifiants est du…",
+          "choices": [
+            "DoS",
+            "phishing",
+            "sniffing",
+            "brute force"
+          ],
+          "answer": 1,
+          "explanation": "Le phishing (hameçonnage) usurpe une identité de confiance pour obtenir des informations."
+        },
+        {
+          "id": "iir_s9-secu-3",
+          "topic": "secu",
+          "difficulty": 2,
+          "question": "En chiffrement asymétrique, avec quelle clé chiffre-t-on un message destiné à Bob ?",
+          "choices": [
+            "La clé privée de Bob",
+            "La clé publique de Bob",
+            "La clé privée de l'expéditeur",
+            "Une clé partagée"
+          ],
+          "answer": 1,
+          "explanation": "Seule la clé privée de Bob pourra déchiffrer ; pour signer, on utilise sa propre clé privée."
+        },
+        {
+          "id": "iir_s9-secu-4",
+          "topic": "secu",
+          "difficulty": 2,
+          "question": "Quelle mesure protège principalement contre l'injection SQL ?",
+          "choices": [
+            "Un pare-feu réseau",
+            "Les requêtes paramétrées (préparées)",
+            "Le chiffrement du disque",
+            "Un antivirus"
+          ],
+          "answer": 1,
+          "explanation": "Les paramètres liés empêchent les données de modifier la structure de la requête."
+        },
+        {
+          "id": "iir_s9-secu-5",
+          "topic": "secu",
+          "difficulty": 3,
+          "question": "Quel est l'objet de la norme ISO 27001 ?",
+          "choices": [
+            "Le développement mobile",
+            "Les exigences d'un système de management de la sécurité de l'information (SMSI)",
+            "La qualité des logiciels uniquement",
+            "Le format des PDF"
+          ],
+          "answer": 1,
+          "explanation": "ISO 27001 définit le SMSI ; ISO 27002 détaille les bonnes pratiques et mesures."
+        },
+        {
+          "id": "iir_s9-secu-6",
+          "topic": "secu",
+          "difficulty": 3,
+          "question": "Une attaque Man-in-the-Middle consiste à…",
+          "choices": [
+            "saturer un serveur",
+            "s'intercaler entre deux parties pour intercepter ou modifier les échanges",
+            "deviner un mot de passe",
+            "infecter une clé USB"
+          ],
+          "answer": 1,
+          "explanation": "D'où l'importance de TLS et de la vérification des certificats."
+        },
+        {
+          "id": "iir_s9-tuning-1",
+          "topic": "tuning",
+          "difficulty": 1,
+          "question": "Quelle commande Oracle permet d'obtenir le plan d'exécution d'une requête ?",
+          "choices": [
+            "SHOW PLAN",
+            "EXPLAIN PLAN FOR",
+            "DESCRIBE",
+            "ANALYZE QUERY"
+          ],
+          "answer": 1,
+          "explanation": "EXPLAIN PLAN FOR <requête>, puis SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)."
+        },
+        {
+          "id": "iir_s9-tuning-2",
+          "topic": "tuning",
+          "difficulty": 1,
+          "question": "Quel est le type d'index par défaut dans Oracle ?",
+          "choices": [
+            "Bitmap",
+            "B-tree",
+            "Hash",
+            "Full-text"
+          ],
+          "answer": 1,
+          "explanation": "CREATE INDEX crée un index B-tree, adapté aux colonnes très sélectives."
+        },
+        {
+          "id": "iir_s9-tuning-3",
+          "topic": "tuning",
+          "difficulty": 2,
+          "question": "Pour quelle colonne un index bitmap est-il le plus adapté ?",
+          "choices": [
+            "Une clé primaire",
+            "Une colonne à faible cardinalité (ex. sexe, statut) en entrepôt de données",
+            "Une colonne très modifiée en OLTP",
+            "Un numéro de série unique"
+          ],
+          "answer": 1,
+          "explanation": "Le bitmap est compact pour peu de valeurs distinctes mais coûteux en mises à jour concurrentes."
+        },
+        {
+          "id": "iir_s9-tuning-4",
+          "topic": "tuning",
+          "difficulty": 2,
+          "question": "Pourquoi WHERE UPPER(nom) = 'ALI' peut-il empêcher l'utilisation d'un index sur nom ?",
+          "choices": [
+            "UPPER est interdit",
+            "Une fonction appliquée à la colonne empêche l'usage de l'index classique (sauf index fonctionnel)",
+            "Les index ne marchent pas avec des chaînes",
+            "Il manque ORDER BY"
+          ],
+          "answer": 1,
+          "explanation": "Il faut un index sur UPPER(nom) ou éviter de transformer la colonne dans le prédicat."
+        },
+        {
+          "id": "iir_s9-tuning-5",
+          "topic": "tuning",
+          "difficulty": 3,
+          "question": "Que fait le hint /*+ INDEX(e emp_idx) */ ?",
+          "choices": [
+            "Il crée l'index",
+            "Il suggère à l'optimiseur d'utiliser l'index emp_idx pour la table e",
+            "Il supprime l'index",
+            "Il force un full scan"
+          ],
+          "answer": 1,
+          "explanation": "Un hint oriente l'optimiseur ; à utiliser avec prudence car il peut figer un mauvais plan."
+        },
+        {
+          "id": "iir_s9-tuning-6",
+          "topic": "tuning",
+          "difficulty": 3,
+          "question": "Pourquoi faut-il maintenir les statistiques à jour (DBMS_STATS) ?",
+          "choices": [
+            "Pour sauvegarder la base",
+            "L'optimiseur basé sur les coûts s'en sert pour choisir le meilleur plan",
+            "Pour créer des utilisateurs",
+            "Pour compresser les tables"
+          ],
+          "answer": 1,
+          "explanation": "Des statistiques obsolètes faussent l'estimation des cardinalités et donc le plan choisi."
+        }
+      ]
+    }
+  ]
+}

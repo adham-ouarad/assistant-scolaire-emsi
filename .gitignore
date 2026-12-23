@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Base locale, sauvegardes, rapports et PDF de cours
+/data/
+/docs_emsi/
+*.db
+*.bak
+
+# Généré
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+/frontend/dist/
