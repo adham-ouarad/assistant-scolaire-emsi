@@ -147,7 +147,8 @@ def search(db: Session, query_vec: list[float], query: str, k: int, pool: int = 
     q = np.asarray(query_vec, dtype=np.float32)
     cos = ix.emb @ (q / (np.linalg.norm(q) + 1e-10))
     terms = tokens(query)
-    kw = bm25(ix, terms)
+    topic = [w for w in terms if w not in ignore and w.isalpha()] or terms  # what the question is about
+    kw = bm25(ix, topic)
     fused = np.zeros(len(ix.ids), dtype=np.float32)
     for scores, weight in ((cos, 1.0), (kw, KEYWORD_WEIGHT)):
         top = np.argsort(-scores)[:pool]
@@ -157,5 +158,5 @@ def search(db: Session, query_vec: list[float], query: str, k: int, pool: int = 
     # real words that exist nowhere in the documents are the strongest sign of an off-topic question
     # (darija left untranslated and typos with digits are not counted)
     missing = [w for w in dict.fromkeys(terms) if w not in ix.idf and w.isalpha() and len(w) >= 4 and w not in ignore]
-    hits = [Hit(int(ix.ids[i]), float(cos[i]), float(kw[i]), coverage(ix, terms, i, missing), float(fused[i])) for i in best]
+    hits = [Hit(int(ix.ids[i]), float(cos[i]), float(kw[i]), coverage(ix, topic, i, missing), float(fused[i])) for i in best]
     return hits, missing

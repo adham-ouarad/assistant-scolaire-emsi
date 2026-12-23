@@ -99,6 +99,12 @@ function Message({ m, onTicket }) {
             <ShieldCheck size={13} /> Réponse vérifiée dans les documents
           </p>
         )}
+        {m.verified === 'reject' && (
+          <p className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            <ShieldAlert size={15} className="mt-0.5 shrink-0" />
+            Cette réponse va au-delà de ce que disent les cours : elle n'a pas pu être vérifiée. Contrôlez-la avec votre professeur ou les sources.
+          </p>
+        )}
         {m.verified === 'partial' && m.unsupported?.length > 0 && (
           <details className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
             <summary className="flex cursor-pointer items-center gap-2 font-medium"><ShieldAlert size={15} /> Une partie de la réponse n'a pas été trouvée dans les cours</summary>

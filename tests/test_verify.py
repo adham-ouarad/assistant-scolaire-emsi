@@ -48,7 +48,7 @@ def test_mixed_answer_gets_warning():
     assert r["verdict"] == "partial" and r["supported"] == 0.5 and len(r["unsupported"]) == 2
 
 
-def test_chat_replaces_invented_answer():
+def test_chat_flags_invented_answer():
     init_db()
     db = SessionLocal()
     db.query(Chunk).delete(); db.query(Document).delete()
@@ -63,5 +63,6 @@ def test_chat_replaces_invented_answer():
          patch("app.rag.ollama_client.chat", return_value=invented):
         res = rag.answer(db, "Qu'est-ce que le protocole UDP en mode non connecté ?")
     assert res["verified"] == "reject" and not res["confident"] and res["suggest_ticket"]
-    assert invented not in res["answer"] and res["sources"]  # the student still sees where to look
+    # shown with a warning (verified == "reject") instead of a refusal, with the sources to check it against
+    assert res["answer"] == invented and res["unsupported"] and res["sources"]
     db.close()

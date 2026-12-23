@@ -164,6 +164,24 @@ def test_chat_stream_without_documents_answers_at_once(client):
     assert len(ev) == 1 and ev[0]["done"]["suggest_ticket"]
 
 
+def test_document_request_lists_files(client):
+    client.post("/api/documents", headers=ADMIN, data={"category": "AP · Probabilités"},
+                files={"file": ("Proba.txt", "Loi binomiale et dénombrement.".encode())})
+    body = client.post("/api/chat", json={"question": "eatini doc dyal proba"}).json()
+    assert body["confident"] and body["sources"][0]["document"] == "Proba.txt"
+
+
+def test_help_instead_of_refusal(client):
+    for q in ["tu peux fair quoi", "salam", "je suis un etudiand de premier anne"]:
+        body = client.post("/api/chat", json={"question": q}).json()
+        assert body["confident"] and not body["suggest_ticket"] and "EMSI" in body["answer"], q
+
+
+def test_real_question_is_not_taken_for_help():
+    assert rag.small_talk("Comment je peux justifier une absence auprès de la scolarité ?", "francais") is None
+    assert not rag.wants_document("Dans le cours de Java, quelle est la différence entre classe abstraite ou interface ?")
+
+
 def test_school_life_questions_search_the_rules_only(client):
     for name, cat, text in [("regles.txt", "règlement", "Toute absence doit être justifiée."),
                             ("cours.txt", "Java", "absence absence absence")]:
@@ -174,3 +192,11 @@ def test_school_life_questions_search_the_rules_only(client):
         assert rag.SCHOOL_LIFE.search(q), q
     for q in ["absence de collision dans un réseau", "Examen Java avec correction", "Explique les triggers"]:
         assert not rag.SCHOOL_LIFE.search(q), q
+
+
+def test_school_facts_get_more_passages(client):
+    text = " ".join(f"Le campus numéro {i} de l'uniforme est ouvert toute la semaine." for i in range(80))
+    client.post("/api/documents", headers=ADMIN, data={"category": "EMSI · Informations générales"},
+                files={"file": ("fiche.txt", text.encode())})
+    body = client.post("/api/chat", json={"question": "Combien de campus uniforme ?"}).json()
+    assert len(body["sources"]) == rag.SCHOOL_TOP_K

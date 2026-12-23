@@ -36,6 +36,19 @@ DARIJA_WORDS = {
     "chra7", "chre7li", "goli", "gul", "guleya", "golia", "nta", "nti", "ana", "wakha", "wkha", "safi",
     "bzaf", "chwiya", "daba", "db", "mzyan", "kifma", "3afak", "afak", "tseft", "seft", "sift", "leya", "lia",
 }
+# Words that say what to do with the topic, or carry an exercise's data, not what the topic is.
+# They are left out when measuring whether a passage covers the question.
+TASK_WORDS = {
+    "explique", "expliquer", "expliquez", "explication", "présente", "présenter", "presente", "tableau", "comparatif",
+    "comparative", "compare", "comparer", "comparaison", "différence", "différences", "difference", "entre",
+    "applique", "appliquer", "appliquez", "calcule", "calculer", "calculez", "donne", "donner", "donnez", "exemple",
+    "exemples", "résume", "résumer", "resume", "définition", "définis", "définir", "décris", "décrire", "détaille",
+    "justifie", "justifier", "montre", "montrer", "simple", "simplement", "rapidement", "étapes", "étape", "quoi",
+    "comment", "fonctionne", "fonctionnement", "sert", "utilise", "utiliser", "pourquoi", "vrai", "faux",
+    "dure", "durent", "arrive", "arrivent", "secondes", "seconde", "ordre", "tous", "deux", "trois", "aide", "aider",
+    "exercice", "exercices", "corrige", "corriger", "solution", "question", "veux", "voudrais", "peux", "pouvez",
+}
+_TASK_TOKENS = {t for w in TASK_WORDS for t in hybrid.tokens(w)} | TASK_WORDS  # same spelling as the index (no accents)
 _NUMERALS = set("3795")  # 3=ع 7=ح 9=ق 5=خ inside words
 
 
@@ -145,6 +158,8 @@ KEEP_COSINE = 0.5           # passages below this similarity and without the que
 
 
 RULES_CATEGORY = "règlement"
+SCHOOL_CATEGORY = "EMSI ·"  # facts about the school: spread over many short sections,
+SCHOOL_TOP_K = 4            # so 2 passages miss some (number of campuses, list of filières)
 # School-life questions (absence, gate, exam dates...). Short words like "examen" match dozens of course PDFs
 # better than the school rules, so these questions are searched in the rules only.
 # "absence de/d'" is left out: it is usually technical ("absence de collision").
@@ -170,7 +185,7 @@ def retrieve(db: Session, query: str, k: int | None = None) -> dict:
     if settings.search_mode != "hybrid":
         hits = semantic_search(db, query, k)
         return {"hits": hits, "confident": bool(hits) and hits[0][1] >= settings.min_score, "missing": []}
-    found, missing = hybrid.search(db, ollama_client.embed([query])[0], query, k, ignore=DARIJA_WORDS)
+    found, missing = hybrid.search(db, ollama_client.embed([query])[0], query, k, ignore=DARIJA_WORDS | _TASK_TOKENS)
     if not found:
         return {"hits": [], "confident": False, "missing": missing}
     best_cov = max(h.coverage for h in found)
@@ -230,8 +245,17 @@ def _short_history(history: list[dict] | None) -> list[dict]:
 def prepare(db: Session, question: str, history: list[dict] | None = None) -> dict:
     """Search the documents and build the prompt. Returns {"result": ...} when there is nothing to ask the model."""
     lang = detect_language(question)
+    talk = small_talk(question, lang)
+    if talk:
+        return {"result": {"answer": talk, "sources": [], "confident": True, "suggest_ticket": False}}
     query = to_french(question) if lang == "darija" else question
+    if wants_document(question):
+        docs = find_documents(db, query)
+        if docs:
+            return {"result": document_answer(docs, lang)}
     found = retrieve(db, query)
+    if found["hits"] and (found["hits"][0][0].document.category or "").startswith(SCHOOL_CATEGORY):
+        found = retrieve(db, query, SCHOOL_TOP_K)
     good = found["hits"] if found["confident"] else []
     sources = [
         {"document": c.document.filename, "document_id": c.document.id, "score": round(s, 3), "excerpt": hybrid.clean(c.text)[:200],
@@ -265,9 +289,8 @@ def finish(db: Session, prep: dict, reply: str) -> dict:
             check = None  # the answer is still useful; it is just not verified this time
         if check:
             result["verified"] = check["verdict"]
-            if check["verdict"] == "reject":  # mostly not in the documents: probably invented
-                return {**result, "answer": MESSAGES[lang]["unsure"], "confident": False, "suggest_ticket": True,
-                        "unsupported": check["unsupported"]}
+            if check["verdict"] == "reject":  # mostly not found in the passages: shown, but flagged as unchecked
+                return {**result, "confident": False, "suggest_ticket": True, "unsupported": check["unsupported"]}
             if check["verdict"] == "partial":
                 result["unsupported"] = check["unsupported"]
     return result
@@ -278,3 +301,102 @@ def answer(db: Session, question: str, history: list[dict] | None = None) -> dic
     if "result" in prep:
         return prep["result"]
     return finish(db, prep, ollama_client.chat(prep["messages"]))
+
+
+# ---------- requests that are not questions about a course ----------
+
+def _plain(text: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", text.lower())
+    return " " + "".join(c if c.isalnum() else " " for c in t if not unicodedata.combining(c)) + " "
+
+
+_DOC_WORDS = (" le cours ", " les cours ", " cours de ", " cours dyal ", " doc ", " docs ", " document", " pdf", " fichier", " support", " polycop", " cours complet", " td ", " tp ",
+              " examen", " exam ", " controle", " correction")
+_DOC_ASK = (" donne", " envoie", " envoi", " eatini", " 3tini", " atini", " a3tini", " bghit", " bghet", " baghi",
+            " fin ", " fen ", " ou est", " ou trouver", " lien", " telecharg", " ouvrir", " affiche",
+            " je veux", " je cherche", " cherche", " jib", " sift", " seft")
+
+
+def wants_document(question: str) -> bool:
+    """The student asks for a file ("donne-moi le cours de proba", "eatini doc dyal proba"), not for an explanation."""
+    t = _plain(question)
+    return any(w in t for w in _DOC_WORDS) and any(w in t for w in _DOC_ASK)
+
+
+def find_documents(db: Session, query: str, limit: int = 5) -> list[Document]:
+    """Documents matching a request: names and modules first, then the passages' documents."""
+    from .db import Document as Doc
+    stop = TASK_WORDS | DARIJA_WORDS | {"doc", "docs", "document", "documents", "pdf", "fichier", "cours", "moi",
+                                        "donne", "envoie", "les", "des", "une", "dyal", "the", "veux", "cherche"}
+    words = [w for w in _plain(query).split() if len(w) >= 3 and w not in stop]
+    scored = []
+    for d in db.query(Doc).all():
+        name = _plain(f"{d.filename} {d.category or ''} {d.doc_type or ''}")
+        hit = sum(1 for w in words if f" {w} " in name or f" {w}s " in name)  # whole words: "java" is not "javascript"
+        if hit:
+            scored.append((hit, d))
+    docs = [d for _, d in sorted(scored, key=lambda x: -x[0])]
+    if len(docs) < limit:
+        try:
+            for c, s in retrieve(db, query, k=8)["hits"]:
+                if s >= 0.55 and c.document not in docs:
+                    docs.append(c.document)
+        except ollama_client.OllamaError:
+            pass
+    return docs[:limit]
+
+
+def document_answer(docs: list[Document], lang: str) -> dict:
+    lines = "\n".join(f"- **{d.filename}**" + (f" — {d.category}" if d.category else "") for d in docs)
+    head = {"darija": "Hahoma les documents li l9it :", "arabe": "Voici les documents trouvés :"}.get(lang, "Voici les documents trouvés :")
+    tail = {"darija": "Cli9 3la chi document f « Sources » lta7t bach t7ellou."}.get(lang, "Cliquez sur un document dans « Sources » ci-dessous pour l'ouvrir.")
+    sources = [{"document": d.filename, "document_id": d.id, "score": 1.0, "excerpt": "", "category": d.category,
+                "doc_type": d.doc_type, "source_url": d.source_url} for d in docs]
+    return {"answer": f"{head}\n\n{lines}\n\n{tail}", "sources": sources, "confident": True, "suggest_ticket": False}
+
+
+HELP = {
+    "francais": (
+        "Je suis l'assistant scolaire de l'EMSI. Je réponds à partir des documents de l'école :\n\n"
+        "- **Cours** : « Qu'est-ce que le polymorphisme en Java ? », « Explique l'algorithme Round Robin »\n"
+        "- **Documents** : « Donne-moi le cours de probabilités » (je vous donne le fichier à ouvrir)\n"
+        "- **Vie de l'école** : absences, examens, règlement\n"
+        "- En darija aussi : « chno hiya loi binomiale ? »\n\n"
+        "Pour réviser, essayez aussi **Quiz du cours** et **Test de niveau** dans le menu. "
+        "Si je ne trouve pas la réponse, je vous propose un ticket pour l'administration."),
+    "darija": (
+        "Ana l-assistant dyal EMSI. Kanjawb men les documents dyal l-école :\n\n"
+        "- **Cours** : « chno howa polymorphisme f Java ? », « chre7 liya Round Robin »\n"
+        "- **Documents** : « 3tini cours dyal proba » (kan3tik l-fichier t7ellou)\n"
+        "- **L-école** : absences, examens, règlement\n\n"
+        "Bach traje3, jerreb **Quiz du cours** w **Test de niveau** f l-menu. "
+        "Ila ma-l9itch jwab, kan9ter7 3lik ticket l l-administration."),
+}
+HELP["arabe"] = HELP["francais"]
+
+_GREETING = (" bonjour ", " bonsoir ", " salut ", " salam ", " slm ", " hello ", " hi ", " coucou ", " cc ", " ahlan ",
+             " merci ", " chokran ", " choukran ", " shukran ")
+_META = (" tu peux faire quoi", " tu fais quoi", " que peux tu", " qu est ce que tu peux", " tu sers a quoi",
+         " qui es tu", " t es qui", " comment tu marches", " help ", " chno t9der", " ach t9der", " chno kadir",
+         " ach kadir", " chkon nta", " je suis un etudiant", " je suis etudiant", " je suis une etudiante",
+         " je suis en premiere", " ana talib", " comment reviser", " quoi reviser", " ach nraj3", " chno nraj3",
+         " kifach nraj3", " booster mon", " ameliorer mon travail")
+
+
+# the same, written quickly: "tu peux fair quoi", "je suis un etudiand", "boster"
+_META_FUZZY = (r" tu (peux|peut|pe) fai?r?e? quoi", r" je suis (un |une )?etud", r" bo+st", r" ameliorer? mon",
+               r" (que|quoi) (peux|peut) tu", r" chno (t9der|t9dr|kat9der)")
+
+
+def small_talk(question: str, lang: str) -> str | None:
+    """Greetings, thanks and "what can you do?": a short help text instead of a document search."""
+    t = _plain(question)
+    words = t.split()
+    if len(words) <= 10 and (any(m in t for m in _META) or any(re.search(r, t) for r in _META_FUZZY)):  # a long message is a real question that happens to start so
+        return HELP[lang]
+    if len(words) <= 4 and any(g in t for g in _GREETING):
+        if " merci " in t or " chokran " in t or " choukran " in t or " shukran " in t:
+            return {"darija": "Bla jmil ! Ila 3ndek chi so2al akhor, ana hna."}.get(lang, "Avec plaisir ! Posez-moi une autre question quand vous voulez.")
+        return HELP[lang]
+    return None
