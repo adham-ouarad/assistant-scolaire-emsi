@@ -1,26 +1,45 @@
+import json
+import logging
 import secrets
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import assessment, importer, insights, notifications, orientation, quiz, rag
+from . import assessment, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag
+from .auth import require_student
+from .watcher import router as watch_router, watcher
 from .config import settings
-from .db import Assessment, Chunk, Document, Ticket, get_db, init_db
+from .db import Assessment, Chunk, Document, SessionLocal, Ticket, get_db, init_db
 from .ollama_client import OllamaError
 from .schemas import (ChatRequest, ChatResponse, DocumentOut, Status, TicketCreate,
                       TicketOut, TicketUpdate)
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
+def _warm_up() -> None:
+    # load the models and the keyword index in the background, so the first question is answered at full speed
+    try:
+        ollama_client.warm_up()
+        with SessionLocal() as db:
+            hybrid.get_index(db)
+    except Exception as e:  # Ollama not started yet: the first question will load everything instead
+        logging.getLogger(__name__).warning("Préchargement impossible: %s", e)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    if settings.warm_up:
+        threading.Thread(target=_warm_up, daemon=True).start()
+    watcher.start()  # idle until enabled in Admin → Import
     yield
+    watcher.stop()
 
 
 app = FastAPI(title="Assistant scolaire", version="0.2.0", lifespan=lifespan)
@@ -44,13 +63,15 @@ def health():
 
 # ---------- test de niveau ----------
 
-app.include_router(assessment.router)
-app.include_router(orientation.router)
-app.include_router(quiz.router)
+app.include_router(auth.router)
+app.include_router(assessment.router, dependencies=[Depends(require_student)])
+app.include_router(orientation.router, dependencies=[Depends(require_student)])
+app.include_router(quiz.router, dependencies=[Depends(require_student)])
 
 
 app.include_router(insights.router(require_admin))
 app.include_router(importer.router(require_admin))
+app.include_router(watch_router(require_admin))
 
 
 @app.get("/api/admin/assessments", dependencies=[Depends(require_admin)])
@@ -61,11 +82,47 @@ def admin_assessments(db: Session = Depends(get_db)):
 # ---------- chat (RAG) ----------
 
 @app.post("/api/chat", response_model=ChatResponse)
-def chat(req: ChatRequest, db: Session = Depends(get_db)):
+def chat(req: ChatRequest, db: Session = Depends(get_db), _: str | None = Depends(require_student)):
     history = [m.model_dump() for m in req.history]
     result = rag.answer(db, req.question, history)
     insights.log_chat(db, req.question, rag.detect_language(req.question), result)
     return result
+
+
+@app.post("/api/chat/stream")
+def chat_stream(req: ChatRequest, db: Session = Depends(get_db), _: str | None = Depends(require_student)):
+    """The same answer as /api/chat, sent as it is written: one JSON object per line.
+    {"delta": "..."} pieces of text, then {"done": {...ChatResponse...}} (or {"error": "..."})."""
+    history = [m.model_dump() for m in req.history]
+    lang = rag.detect_language(req.question)
+
+    def events():
+        try:
+            prep = rag.prepare(db, req.question, history)
+            if "result" in prep:
+                result = prep["result"]
+            else:
+                yield json.dumps({"sources": prep["sources"]}) + "\n"
+                reply, held = "", ""
+                for piece in ollama_client.chat_stream(prep["messages"]):
+                    reply += piece
+                    # hold back the start until it cannot be the refusal marker, so NO_ANSWER is never shown
+                    if held is not None:
+                        held += piece
+                        start = held.lstrip()
+                        if len(start) < len(rag.NO_ANSWER) and rag.NO_ANSWER.startswith(start):
+                            continue  # could still turn into the marker
+                        if rag.NO_ANSWER in held:
+                            continue  # it is the refusal: show nothing, "done" brings the polite message
+                        piece, held = held, None
+                    yield json.dumps({"delta": piece}) + "\n"
+                result = rag.finish(db, prep, reply)
+            insights.log_chat(db, req.question, lang, result)
+            yield json.dumps({"done": ChatResponse(**result).model_dump()}) + "\n"
+        except OllamaError as e:
+            yield json.dumps({"error": str(e)}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache"})
 
 
 # ---------- documents (admin) ----------
@@ -85,7 +142,8 @@ async def upload_document(file: UploadFile = File(...), category: str = Form("ge
 def list_documents(db: Session = Depends(get_db)):
     counts = dict(db.query(Chunk.document_id, func.count(Chunk.id)).group_by(Chunk.document_id).all())
     return [DocumentOut(id=d.id, filename=d.filename, category=d.category, chunks=counts.get(d.id, 0),
-                        created_at=d.created_at, doc_type=d.doc_type, source_url=d.source_url)
+                        created_at=d.created_at, doc_type=d.doc_type, source_url=d.source_url,
+                        has_file=files.find(d) is not None)
             for d in db.query(Document).order_by(Document.created_at.desc())]
 
 
@@ -96,12 +154,32 @@ def delete_document(doc_id: int, db: Session = Depends(get_db)):
         raise HTTPException(404, "Document introuvable")
     db.delete(doc)
     db.commit()
+    files.remove(doc_id)
+
+
+@app.get("/api/documents/{doc_id}/open")
+def open_document(doc_id: int, x_admin_token: str = Header(default=""), authorization: str = Header(default=""),
+                  db: Session = Depends(get_db)):
+    """The original file if we still have it, else the stored text. For staff and signed-in students."""
+    if not secrets.compare_digest(x_admin_token.encode(), settings.admin_token.encode()):
+        auth.require_student(authorization)
+    doc = db.get(Document, doc_id)
+    if not doc:
+        raise HTTPException(404, "Document introuvable")
+    path = files.find(doc)
+    if path:
+        return FileResponse(path, media_type=files.media_type(path), filename=doc.filename, content_disposition_type="inline")
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(files.text_page(doc))
 
 
 # ---------- tickets ----------
 
 @app.post("/api/tickets", response_model=TicketOut, status_code=201)
-def create_ticket(data: TicketCreate, background: BackgroundTasks, db: Session = Depends(get_db)):
+def create_ticket(data: TicketCreate, background: BackgroundTasks, db: Session = Depends(get_db),
+                  student: str | None = Depends(require_student)):
+    if student:  # replies go to the address the student proved they own
+        data.student_email = student
     ticket = Ticket(**data.model_dump())
     db.add(ticket)
     db.commit()
@@ -172,7 +250,7 @@ if FRONTEND.is_dir():
         file = (FRONTEND / path).resolve()
         if path and file.is_file() and FRONTEND in file.parents:
             return FileResponse(file)
-        return FileResponse(FRONTEND / "index.html")
+        return FileResponse(FRONTEND / "index.html", headers={"Cache-Control": "no-cache"})  # always pick up a new build
 else:
     @app.get("/", include_in_schema=False)
     def no_frontend():

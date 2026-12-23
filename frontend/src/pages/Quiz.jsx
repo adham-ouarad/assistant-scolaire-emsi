@@ -37,10 +37,10 @@ function Setup({ onReady }) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="text-center">
-        <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-500/30">
+        <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-brand-600 text-white shadow-sm">
           <BookOpenCheck size={28} />
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">Quiz du cours</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Quiz du cours</h1>
         <p className="mx-auto mt-2 max-w-xl text-slate-500 dark:text-slate-400">
           Choisis un module : l'assistant lit les cours de l'école et te prépare un QCM, avec la correction et le document source de chaque question.
         </p>

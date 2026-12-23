@@ -1,8 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from .test_app import ADMIN  # noqa: F401 - first: sets the test env vars before app is imported
-
 from app import ollama_client, orientation
 from app.main import app
 

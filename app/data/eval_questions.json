@@ -1,0 +1,502 @@
+[
+ {
+  "id": 1,
+  "question": "Quel est le rôle de la table des symboles dans un compilateur ?",
+  "modules": [
+   "Compilation"
+  ],
+  "keywords": [
+   "variables",
+   "informations"
+  ]
+ },
+ {
+  "id": 2,
+  "question": "Comment accéder à un nœud enfant dans le DOM en JavaScript ?",
+  "modules": [
+   "Développement web"
+  ],
+  "keywords": [
+   "children",
+   "child",
+   "enfant"
+  ]
+ },
+ {
+  "id": 3,
+  "question": "Quelle méthode d'un tableau JavaScript accumule un seul résultat final ?",
+  "modules": [
+   "Développement web"
+  ],
+  "keywords": [
+   "reduce"
+  ]
+ },
+ {
+  "id": 4,
+  "question": "Que signifie la contrainte {ordered} sur un rôle d'association UML ?",
+  "modules": [
+   "IIR S6 · Conception orientée objet (UML)"
+  ],
+  "keywords": [
+   "ordre",
+   "ordonn"
+  ]
+ },
+ {
+  "id": 5,
+  "question": "Comment fonctionne l'algorithme K-means ?",
+  "modules": [
+   "IIR S6 · Modèles statistiques",
+   "IIR S9 · Data Mining et Big Data"
+  ],
+  "keywords": [
+   "centro",
+   "cluster"
+  ]
+ },
+ {
+  "id": 6,
+  "question": "Quelle est la classe parente de toutes les classes en Java ?",
+  "modules": [
+   "IIR S6 · Programmation Java",
+   "IIR S7 · Java avancé"
+  ],
+  "keywords": [
+   "object"
+  ]
+ },
+ {
+  "id": 7,
+  "question": "Qu'est-ce que la phase I de la méthode du simplexe ?",
+  "modules": [
+   "IIR S6 · Programmation linéaire"
+  ],
+  "keywords": [
+   "artificiel"
+  ]
+ },
+ {
+  "id": 8,
+  "question": "Quels sont les opérateurs logiques en Python ?",
+  "modules": [
+   "IIR S6 · Python et Django"
+  ],
+  "keywords": [
+   "and",
+   "or",
+   "not"
+  ]
+ },
+ {
+  "id": 9,
+  "question": "Comment se déroule l'établissement d'une connexion TCP en trois étapes ?",
+  "modules": [
+   "IIR S6 · Réseaux informatiques 2",
+   "Réseaux informatiques"
+  ],
+  "keywords": [
+   "syn"
+  ]
+ },
+ {
+  "id": 10,
+  "question": "Comment un routeur utilise sa table de routage pour transmettre un paquet ?",
+  "modules": [
+   "IIR S6 · Réseaux informatiques 2",
+   "Réseaux informatiques"
+  ],
+  "keywords": [
+   "next-hop",
+   "interface",
+   "masque",
+   "destination"
+  ]
+ },
+ {
+  "id": 11,
+  "question": "Quelle est la différence entre un curseur KEYSET et un curseur STATIC en SQL Server ?",
+  "modules": [
+   "IIR S6 · SQL Server (T-SQL)"
+  ],
+  "keywords": [
+   "keyset",
+   "clé",
+   "cle"
+  ]
+ },
+ {
+  "id": 12,
+  "question": "Comment archiver les mises à jour de salaire avec un trigger SQL Server ?",
+  "modules": [
+   "IIR S6 · SQL Server (T-SQL)"
+  ],
+  "keywords": [
+   "deleted",
+   "inserted",
+   "trigger"
+  ]
+ },
+ {
+  "id": 13,
+  "question": "Qu'est-ce qu'un ORM comme Entity Framework en .NET ?",
+  "modules": [
+   "IIR S7 · .NET"
+  ],
+  "keywords": [
+   "objet",
+   "table"
+  ]
+ },
+ {
+  "id": 14,
+  "question": "Quel mot-clé C# permet d'appeler un autre constructeur de la même classe ?",
+  "modules": [
+   "IIR S7 · .NET"
+  ],
+  "keywords": [
+   "this"
+  ]
+ },
+ {
+  "id": 15,
+  "question": "Quels sont les deux composants d'un serveur de base de données Oracle ?",
+  "modules": [
+   "IIR S7 · Administration Oracle"
+  ],
+  "keywords": [
+   "instance"
+  ]
+ },
+ {
+  "id": 16,
+  "question": "Quelles sont les étapes d'une sauvegarde à chaud avec RMAN ?",
+  "modules": [
+   "IIR S7 · Administration Oracle"
+  ],
+  "keywords": [
+   "archivelog",
+   "backup"
+  ]
+ },
+ {
+  "id": 17,
+  "question": "À quoi sert le fichier /proc/interrupts sous Linux ?",
+  "modules": [
+   "IIR S7 · Administration Unix",
+   "Systèmes d'exploitation Unix"
+  ],
+  "keywords": [
+   "irq",
+   "interruption"
+  ]
+ },
+ {
+  "id": 18,
+  "question": "Qu'est-ce que l'inertie totale du nuage de points en ACP ?",
+  "modules": [
+   "IIR S7 · Analyse des données"
+  ],
+  "keywords": [
+   "dispersion",
+   "inertie"
+  ]
+ },
+ {
+  "id": 19,
+  "question": "Qu'est-ce qu'une application mobile et comment est-elle installée ?",
+  "modules": [
+   "IIR S7 · Développement mobile (Android)"
+  ],
+  "keywords": [
+   "store",
+   "install",
+   "apk"
+  ]
+ },
+ {
+  "id": 20,
+  "question": "Qu'est-ce qu'une classe abstraite en Java ?",
+  "modules": [
+   "IIR S7 · Java avancé",
+   "IIR S6 · Programmation Java"
+  ],
+  "keywords": [
+   "abstract"
+  ]
+ },
+ {
+  "id": 21,
+  "question": "Qu'est-ce qu'une chaîne élémentaire dans un graphe ?",
+  "modules": [
+   "IIR S7 · Recherche opérationnelle"
+  ],
+  "keywords": [
+   "sommet",
+   "distinct"
+  ]
+ },
+ {
+  "id": 22,
+  "question": "Comment garantir la continuité de service si un serveur hôte de virtualisation tombe en panne ?",
+  "modules": [
+   "IIR S7 · Virtualisation (Cloud)"
+  ],
+  "keywords": [
+   "migr"
+  ]
+ },
+ {
+  "id": 23,
+  "question": "Qu'est-ce que le WSDL dans les services web ?",
+  "modules": [
+   "IIR S9 · Architecture des composants d'entreprise",
+   "IIR S9 · J2EE (Spring Boot, microservices)"
+  ],
+  "keywords": [
+   "xml",
+   "description"
+  ]
+ },
+ {
+  "id": 24,
+  "question": "Comment l'algorithme Apriori génère-t-il les itemsets candidats ?",
+  "modules": [
+   "IIR S9 · Data Mining et Big Data"
+  ],
+  "keywords": [
+   "fréquent",
+   "frequent"
+  ]
+ },
+ {
+  "id": 25,
+  "question": "Qu'est-ce qu'un réseau de neurones convolutif (CNN) ?",
+  "modules": [
+   "IIR S9 · Deep Learning"
+  ],
+  "keywords": [
+   "image"
+  ]
+ },
+ {
+  "id": 26,
+  "question": "Qu'est-ce qu'un IDE dans le développement d'applications ?",
+  "modules": [
+   "IIR S9 · Développement multiplateforme (Flutter)",
+   "IIR S7 · Développement mobile (Android)"
+  ],
+  "keywords": [
+   "outil",
+   "environnement",
+   "débogage",
+   "deboguer",
+   "développement"
+  ]
+ },
+ {
+  "id": 27,
+  "question": "Qu'est-ce qu'un ERP ?",
+  "modules": [
+   "IIR S9 · ERP"
+  ],
+  "keywords": [
+   "progiciel",
+   "intégr",
+   "gestion"
+  ]
+ },
+ {
+  "id": 28,
+  "question": "À quoi sert un ItemReader dans Spring Batch ?",
+  "modules": [
+   "IIR S9 · J2EE (Spring Boot, microservices)"
+  ],
+  "keywords": [
+   "lire",
+   "lit",
+   "lecture"
+  ]
+ },
+ {
+  "id": 29,
+  "question": "À quoi sert le fichier application.properties dans Spring Boot ?",
+  "modules": [
+   "IIR S9 · J2EE (Spring Boot, microservices)"
+  ],
+  "keywords": [
+   "configuration"
+  ]
+ },
+ {
+  "id": 30,
+  "question": "Qu'est-ce qu'une vue matérialisée en Oracle ?",
+  "modules": [
+   "IIR S9 · Oracle SQL Tuning"
+  ],
+  "keywords": [
+   "physique",
+   "stock"
+  ]
+ },
+ {
+  "id": 31,
+  "question": "Pourquoi l'optimiseur Oracle peut-il ignorer un hint FULL ?",
+  "modules": [
+   "IIR S9 · Oracle SQL Tuning"
+  ],
+  "keywords": [
+   "alias"
+  ]
+ },
+ {
+  "id": 32,
+  "question": "Quelle est la différence entre vulnérabilité, menace et risque en sécurité informatique ?",
+  "modules": [
+   "IIR S9 · Sécurité des SI"
+  ],
+  "keywords": [
+   "vulnérabilité",
+   "vulnerabilite"
+  ]
+ },
+ {
+  "id": 33,
+  "question": "Peut-on créer de nouveaux opérateurs en C++ avec la surcharge d'opérateurs ?",
+  "modules": [
+   "POO (C++)"
+  ],
+  "keywords": [
+   "non",
+   "pas"
+  ]
+ },
+ {
+  "id": 34,
+  "question": "Dans quel ordre sont appelés les destructeurs lors de l'héritage en C++ ?",
+  "modules": [
+   "POO (C++)"
+  ],
+  "keywords": [
+   "dérivée",
+   "derivee"
+  ]
+ },
+ {
+  "id": 35,
+  "question": "Quelle est la structure d'une trame de la couche liaison de données ?",
+  "modules": [
+   "Réseaux informatiques",
+   "IIR S6 · Réseaux informatiques 2"
+  ],
+  "keywords": [
+   "en-tête",
+   "entête",
+   "header"
+  ]
+ },
+ {
+  "id": 36,
+  "question": "Quel protocole permet un transfert de données en mode non connecté sans garantie de fiabilité ?",
+  "modules": [
+   "Réseaux informatiques",
+   "IIR S6 · Réseaux informatiques 2"
+  ],
+  "keywords": [
+   "udp"
+  ]
+ },
+ {
+  "id": 37,
+  "question": "Comment terminer un processus Unix lancé au premier plan ?",
+  "modules": [
+   "Systèmes d'exploitation Unix",
+   "IIR S7 · Administration Unix"
+  ],
+  "keywords": [
+   "ctrl"
+  ]
+ },
+ {
+  "id": 38,
+  "question": "Comment augmenter le salaire d'un employé avec une procédure PL/SQL ?",
+  "modules": [
+   "Bases de données (SQL, PL/SQL)"
+  ],
+  "keywords": [
+   "update",
+   "procedure",
+   "procédure"
+  ]
+ },
+ {
+  "id": 39,
+  "question": "À quelle heure ferme le portail de l'école ?",
+  "modules": [
+   "règlement"
+  ],
+  "keywords": [
+   "8h10"
+  ]
+ },
+ {
+  "id": 40,
+  "question": "Que se passe-t-il après 3 absences non justifiées dans le mois ?",
+  "modules": [
+   "règlement"
+  ],
+  "keywords": [
+   "parents"
+  ]
+ },
+ {
+  "id": 41,
+  "question": "chno howa CNN f deep learning ?",
+  "modules": [
+   "IIR S9 · Deep Learning"
+  ],
+  "keywords": [
+   "image"
+  ]
+ },
+ {
+  "id": 42,
+  "question": "fo9ach kaysed l portail dyal l-école ?",
+  "modules": [
+   "règlement"
+  ],
+  "keywords": [
+   "8h10"
+  ]
+ },
+ {
+  "id": 43,
+  "question": "Quel est le prix d'un billet de train Casablanca-Rabat ?",
+  "off_topic": true
+ },
+ {
+  "id": 44,
+  "question": "Qui a gagné la Coupe du monde de football 2022 ?",
+  "off_topic": true
+ },
+ {
+  "id": 45,
+  "question": "Donne-moi une recette de tajine aux pruneaux.",
+  "off_topic": true
+ },
+ {
+  "id": 46,
+  "question": "Quel est le menu de la cantine aujourd'hui ?",
+  "off_topic": true
+ },
+ {
+  "id": 47,
+  "question": "Quelle est la météo demain à Casablanca ?",
+  "off_topic": true
+ },
+ {
+  "id": 48,
+  "question": "Combien coûte un iPhone 15 au Maroc ?",
+  "off_topic": true
+ }
+]

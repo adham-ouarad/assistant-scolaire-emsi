@@ -23,7 +23,7 @@ if ($choice -eq '2') {
     $hostName = 'smtp.gmail.com'
 } else {
     $user = (Read-Host 'Brevo > SMTP & API > Identifiant (login), ex. 9a1b2c001@smtp-brevo.com').Trim()
-    $pwd = Read-Confirmed 'Brevo > Cle SMTP (commence par xsmtpsib-)' { param($v) $v -match '^xsmtpsib-\S+$' } 'la cle SMTP commence par xsmtpsib-'
+    $pwd = Read-Confirmed 'Brevo > Cle SMTP (commence par xsmtpsib-)' { param($v) $v -cmatch '^xsmtpsib-[A-Za-z0-9-]{40,}$' } 'cle incomplete: copiez la cle ENTIERE avec le bouton copier de Brevo (environ 90 caracteres, sans ...)'
     $from = (Read-Host 'Adresse expediteur (verifiee dans Brevo > Expediteurs)').Trim()
     $hostName = 'smtp-relay.brevo.com'
 }
@@ -37,4 +37,4 @@ $lines = Get-Content .env | ForEach-Object {
     if ($set.ContainsKey($k)) { "$k=$($set[$k])" } else { $_ }
 }
 [IO.File]::WriteAllLines((Join-Path $PSScriptRoot '.env'), $lines, (New-Object Text.UTF8Encoding $false))
-Write-Host ".env mis a jour ($hostName)." -ForegroundColor Green
+Write-Host ".env mis a jour ($hostName). Dites a Claude : testi" -ForegroundColor Green

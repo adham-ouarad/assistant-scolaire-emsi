@@ -19,6 +19,7 @@ class ChatRequest(BaseModel):
 
 class Source(BaseModel):
     document: str
+    document_id: int | None = None
     score: float
     excerpt: str
     category: str | None = None
@@ -31,6 +32,8 @@ class ChatResponse(BaseModel):
     sources: list[Source]
     confident: bool
     suggest_ticket: bool
+    verified: str | None = None          # ok | partial | reject (app/verify.py), None if not checked
+    unsupported: list[str] = []          # answer sentences not found in the documents
 
 
 class DocumentOut(BaseModel):
@@ -41,6 +44,7 @@ class DocumentOut(BaseModel):
     created_at: datetime
     doc_type: str | None = None
     source_url: str | None = None
+    has_file: bool = False
 
 
 class TicketCreate(BaseModel):

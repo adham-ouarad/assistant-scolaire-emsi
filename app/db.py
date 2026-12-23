@@ -103,6 +103,18 @@ class ChatLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 
+class LoginCode(Base):
+    """One-time sign-in code sent by email (stored hashed, see app/auth.py)."""
+    __tablename__ = "login_codes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class Event(Base):
     """Light usage log for the other features: kind = quiz | orientation, label = module or option."""
     __tablename__ = "events"

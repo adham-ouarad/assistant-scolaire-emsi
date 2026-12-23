@@ -30,10 +30,10 @@ function Start({ onStart }) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="text-center">
-        <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-500/30">
+        <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-brand-600 text-white shadow-sm">
           <ClipboardCheck size={28} />
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">Test de niveau</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Test de niveau</h1>
         <p className="mx-auto mt-2 max-w-xl text-slate-500 dark:text-slate-400">
           10 questions qui s'adaptent à toi : une bonne réponse rend la suivante plus difficile, une erreur la rend plus facile.
           À la fin, tu découvres ton niveau et ce que tu dois travailler.

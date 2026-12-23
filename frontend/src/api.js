@@ -1,8 +1,10 @@
 const token = () => sessionStorage.getItem('adminToken') || ''
+const studentToken = () => localStorage.getItem('studentToken') || ''
 
 async function request(url, { admin = false, json, ...opts } = {}) {
   const headers = { ...(opts.headers || {}) }
   if (admin) headers['X-Admin-Token'] = token()
+  else if (studentToken()) headers.Authorization = `Bearer ${studentToken()}`
   if (json !== undefined) {
     headers['Content-Type'] = 'application/json'
     opts.body = JSON.stringify(json)
@@ -13,17 +15,61 @@ async function request(url, { admin = false, json, ...opts } = {}) {
   if (!r.ok) {
     const err = new Error(typeof data.detail === 'string' ? data.detail : `Erreur ${r.status}`)
     err.status = r.status
+    if (r.status === 401 && !admin && !url.startsWith('/api/auth/')) {  // session expired: back to the cover page
+      localStorage.removeItem('studentToken')
+      window.dispatchEvent(new Event('auth:expired'))
+    }
     throw err
   }
   return data
 }
 
+// Answer written live: calls onEvent({delta}) / ({sources}) as the text arrives, resolves with the final answer.
+async function chatStream(question, history, onEvent) {
+  const headers = { 'Content-Type': 'application/json' }
+  if (studentToken()) headers.Authorization = `Bearer ${studentToken()}`
+  const r = await fetch('/api/chat/stream', { method: 'POST', headers, body: JSON.stringify({ question, history }) })
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}))
+    if (r.status === 401) { localStorage.removeItem('studentToken'); window.dispatchEvent(new Event('auth:expired')) }
+    throw new Error(typeof data.detail === 'string' ? data.detail : `Erreur ${r.status}`)
+  }
+  const reader = r.body.getReader()
+  const decoder = new TextDecoder()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += decoder.decode(value, { stream: true })
+    let nl
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, nl).trim()
+      buf = buf.slice(nl + 1)
+      if (!line) continue
+      const ev = JSON.parse(line)
+      if (ev.error) throw new Error(ev.error)
+      if (ev.done) return ev.done
+      onEvent(ev)
+    }
+  }
+  throw new Error('Réponse interrompue')
+}
+
 export const api = {
+  authConfig: () => request('/api/auth/config'),
+  requestCode: email => request('/api/auth/request', { method: 'POST', json: { email } }),
+  verifyCode: (email, code) => request('/api/auth/verify', { method: 'POST', json: { email, code } }),
+  me: () => request('/api/auth/me'),
+  setStudent: (t, email) => { localStorage.setItem('studentToken', t); localStorage.setItem('studentEmail', email) },
+  student: () => (studentToken() ? localStorage.getItem('studentEmail') : null),
+  signOut: () => { localStorage.removeItem('studentToken'); localStorage.removeItem('studentEmail') },
+
   setToken: t => sessionStorage.setItem('adminToken', t),
   hasToken: () => !!token(),
   logout: () => sessionStorage.removeItem('adminToken'),
 
   chat: (question, history) => request('/api/chat', { method: 'POST', json: { question, history } }),
+  chatStream,
   createTicket: t => request('/api/tickets', { method: 'POST', json: t }),
   lookupTicket: (id, email) => request(`/api/tickets/${id}?email=${encodeURIComponent(email)}`),
 
@@ -36,6 +82,8 @@ export const api = {
   orientation: () => request('/api/orientation'),
   orient: (student_name, answers) => request('/api/orientation', { method: 'POST', json: { student_name, answers } }),
   testResults: () => request('/api/admin/assessments', { admin: true }),
+  watchStatus: () => request('/api/admin/watch', { admin: true }),
+  watchSet: body => request('/api/admin/watch', { method: 'PUT', admin: true, json: body }),
   importStart: body => request('/api/admin/import', { method: 'POST', admin: true, json: body }),
   importStatus: () => request('/api/admin/import/status', { admin: true }),
   importCancel: () => request('/api/admin/import/cancel', { method: 'POST', admin: true }),
@@ -48,6 +96,16 @@ export const api = {
     const a = Object.assign(document.createElement('a'), name.endsWith('.csv') ? { href: url, download: `import-${id}.csv` } : { href: url, target: '_blank' })
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 60000)
+  },
+  // the file needs our token, so fetch it and show it from memory (PDFs open in the browser's viewer)
+  openDocument: async id => {
+    const tab = window.open('', '_blank')  // opened now, inside the click, so pop-up blockers allow it
+    const headers = token() ? { 'X-Admin-Token': token() } : studentToken() ? { Authorization: `Bearer ${studentToken()}` } : {}
+    const r = await fetch(`/api/documents/${id}/open`, { headers })
+    if (!r.ok) { tab?.close(); throw new Error(r.status === 404 ? 'Document introuvable' : `Erreur ${r.status}`) }
+    const url = URL.createObjectURL(await r.blob())
+    if (tab) tab.location.href = url; else window.location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 120000)
   },
   insights: days => request(`/api/admin/insights?days=${days}`, { admin: true }),
 

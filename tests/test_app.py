@@ -26,6 +26,8 @@ def fake_embed(texts):
 def mock_ollama(monkeypatch):
     monkeypatch.setattr(ollama_client, "embed", fake_embed)
     monkeypatch.setattr(ollama_client, "chat", lambda msgs: "Les absences doivent être justifiées sous 48h.")
+    monkeypatch.setattr(ollama_client, "chat_stream", lambda msgs: iter(["Les absences ", "doivent être ", "justifiées sous 48h."]))
+    monkeypatch.setattr(ollama_client, "warm_up", lambda: None)
 
 
 @pytest.fixture
@@ -119,18 +121,6 @@ def test_darija_rewritten_to_french():
     assert rag.to_french("eatini cours de UNIX") == "donne-moi cours de UNIX"
 
 
-def test_school_life_questions_search_the_rules_only(client):
-    for name, cat, text in [("regles.txt", "règlement", "Toute absence doit être justifiée."),
-                            ("cours.txt", "Java", "absence absence absence")]:
-        client.post("/api/documents", headers=ADMIN, data={"category": cat}, files={"file": (name, text.encode())})
-    r = client.post("/api/chat", json={"question": "kifach n justifier l ghiyab dyali ?"}).json()
-    assert r["sources"] and all(s["category"] == "règlement" for s in r["sources"])
-    for q in ["À quelle heure ferme le portail ?", "Que faire si je rate un examen ?", "quand les examens ?"]:
-        assert rag.SCHOOL_LIFE.search(q), q
-    for q in ["absence de collision dans un réseau", "Examen Java avec correction", "Explique les triggers"]:
-        assert not rag.SCHOOL_LIFE.search(q), q
-
-
 def test_admin_insights_log_chat_questions(client):
     client.post("/api/documents", headers=ADMIN, data={"category": "règlement"},
                 files={"file": ("reglement.txt", "Les absences doivent être justifiées sous 48h.".encode(), "text/plain")})
@@ -143,3 +133,44 @@ def test_admin_insights_log_chat_questions(client):
     assert top["count"] >= 2 and "absence" in top["question"].lower()
     assert any("cantine" in q["question"] for q in r["unanswered_questions"])
     assert sum(d["questions"] for d in r["per_day"]) == r["totals"]["questions"]
+
+
+def _events(r):
+    import json
+    return [json.loads(line) for line in r.text.splitlines() if line.strip()]
+
+
+def test_chat_stream(client):
+    client.post("/api/documents", headers=ADMIN, data={"category": "règlement"},
+                files={"file": ("reglement.txt", "Règlement : toute absence doit être justifiée sous 48h.".encode())})
+    ev = _events(client.post("/api/chat/stream", json={"question": "Comment justifier une absence ?"}))
+    assert ev[0]["sources"][0]["document"] == "reglement.txt"
+    assert "".join(e.get("delta", "") for e in ev) == "Les absences doivent être justifiées sous 48h."
+    done = ev[-1]["done"]
+    assert done["confident"] and done["answer"].startswith("Les absences")
+
+
+def test_chat_stream_hides_refusal_marker(client, monkeypatch):
+    monkeypatch.setattr(ollama_client, "chat_stream", lambda msgs: iter(["NO_", "ANS", "WER"]))
+    client.post("/api/documents", headers=ADMIN, data={"category": "règlement"},
+                files={"file": ("reglement.txt", "Règlement : toute absence doit être justifiée sous 48h.".encode())})
+    ev = _events(client.post("/api/chat/stream", json={"question": "Comment justifier une absence ?"}))
+    assert not any("delta" in e for e in ev)  # the marker never reaches the screen
+    assert ev[-1]["done"]["suggest_ticket"] and "NO_ANSWER" not in ev[-1]["done"]["answer"]
+
+
+def test_chat_stream_without_documents_answers_at_once(client):
+    ev = _events(client.post("/api/chat/stream", json={"question": "Quel est le menu de la cantine ?"}))
+    assert len(ev) == 1 and ev[0]["done"]["suggest_ticket"]
+
+
+def test_school_life_questions_search_the_rules_only(client):
+    for name, cat, text in [("regles.txt", "règlement", "Toute absence doit être justifiée."),
+                            ("cours.txt", "Java", "absence absence absence")]:
+        client.post("/api/documents", headers=ADMIN, data={"category": cat}, files={"file": (name, text.encode())})
+    r = client.post("/api/chat", json={"question": "kifach n justifier l ghiyab dyali ?"}).json()
+    assert r["sources"] and all(s["category"] == "règlement" for s in r["sources"])
+    for q in ["À quelle heure ferme le portail ?", "Que faire si je rate un examen ?", "quand les examens ?"]:
+        assert rag.SCHOOL_LIFE.search(q), q
+    for q in ["absence de collision dans un réseau", "Examen Java avec correction", "Explique les triggers"]:
+        assert not rag.SCHOOL_LIFE.search(q), q

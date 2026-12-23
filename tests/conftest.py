@@ -7,3 +7,18 @@ os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 os.environ["ADMIN_TOKEN"] = "secret"
 os.environ["STAFF_EMAIL"] = "admin@ecole.ma"
 os.environ["SMTP_HOST"] = ""
+
+# the older tests call the student API without signing in; tests/test_auth.py turns login on itself
+os.environ.setdefault("REQUIRE_LOGIN", "false")
+os.environ.setdefault("WARM_UP", "false")  # no model loading in the background during tests
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def fresh_keyword_index():
+    # the keyword index is cached in memory; tests use different fake embeddings, so each starts without it
+    from app import hybrid
+    hybrid._index = None
+    yield
+    hybrid._index = None

@@ -1,70 +1,166 @@
 import { useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
-import { Bot, ExternalLink, FileText, LifeBuoy, RotateCcw, SendHorizontal, Sparkles, User } from 'lucide-react'
+import {
+  ArrowUp, BookOpen, Check, Clock, Copy, ExternalLink, FileText, GraduationCap, LifeBuoy,
+  ShieldAlert, ShieldCheck, SquarePen, Sigma,
+} from 'lucide-react'
 import { api } from '../api'
-import { Button, Spinner } from '../components/ui'
+import { Spinner } from '../components/ui'
 import TicketModal from '../components/TicketModal'
+import { Aurora, Cube, Tilt } from '../components/Fx'
 
 const SUGGESTIONS = [
-  'Comment justifier une absence ?',
-  'Quand ont lieu les examens semestriels ?',
-  'À quelle heure ferme le portail ?',
-  'Que faire si je rate un examen ?',
+  { icon: Clock, tag: 'Vie scolaire', text: 'À quelle heure ferme le portail ?' },
+  { icon: ShieldCheck, tag: 'Règlement', text: 'Comment justifier une absence ?' },
+  { icon: BookOpen, tag: 'Cours', text: 'Quelle est la différence entre une classe abstraite et une interface en Java ?' },
+  { icon: Sigma, tag: 'Probabilités', text: "Qu'est-ce qu'une combinaison en dénombrement ?" },
 ]
 
-function Message({ m, onTicket }) {
-  const mine = m.role === 'user'
-  // one chip per document (best passage first), with its type and a link to the original when known
-  const sources = [...new Map((m.sources || []).map(s => [s.document, s])).values()]
+function firstName(email) {
+  const n = (email || '').split('@')[0].split(/[._-]/)[0]
+  return n && /^[a-z]+$/i.test(n) ? n[0].toUpperCase() + n.slice(1).toLowerCase() : ''
+}
+
+function Sources({ sources }) {
+  // one card per document (best passage first); a click opens the original file or its text
+  const docs = [...new Map((sources || []).map(s => [s.document, s])).values()]
+  if (!docs.length) return null
   return (
-    <div className={`animate-pop flex gap-3 ${mine ? 'flex-row-reverse' : ''}`}>
-      <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${
-        mine ? 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-200'
-             : 'bg-gradient-to-br from-brand-500 to-indigo-600 text-white'}`}>
-        {mine ? <User size={16} /> : <Bot size={16} />}
+    <div className="mt-4">
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Sources</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {docs.map(s => {
+          const web = /^https?:\/\//.test(s.source_url || '')
+          const open = () => (web ? window.open(s.source_url, '_blank', 'noopener') : api.openDocument(s.document_id).catch(e => alert(e.message)))
+          const clickable = web || s.document_id
+          return (
+            <button key={s.document} type="button" onClick={clickable ? open : undefined} disabled={!clickable}
+              title={clickable ? 'Ouvrir le document' : s.document}
+              className="group flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition enabled:hover:border-brand-300 enabled:hover:bg-brand-50/50 dark:border-slate-800 dark:bg-slate-900 dark:enabled:hover:border-brand-700 dark:enabled:hover:bg-brand-900/20">
+              <FileText size={15} className="mt-0.5 shrink-0 text-slate-400 group-enabled:group-hover:text-brand-600" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-medium text-slate-700 dark:text-slate-200">{s.document}</span>
+                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                  {[s.category, s.doc_type].filter(Boolean).join(' · ') || 'Document'}
+                </span>
+              </span>
+              {clickable && <ExternalLink size={13} className="mt-1 shrink-0 text-slate-300 group-hover:text-brand-600 dark:text-slate-600" />}
+            </button>
+          )
+        })}
       </div>
-      <div className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
-        mine ? 'rounded-tr-sm bg-brand-600 text-white'
-             : m.error ? 'rounded-tl-sm border border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300'
-             : 'rounded-tl-sm bg-white dark:bg-slate-800'}`}>
-        {m.pending ? (
-          <span className="flex gap-1 py-1">
-            {[0, 150, 300].map(d => (
-              <span key={d} style={{ animationDelay: `${d}ms` }} className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
-            ))}
-          </span>
-        ) : (
-          <div className="prose-chat"><Markdown>{m.content}</Markdown></div>
-        )}
-        {sources.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2 dark:border-slate-700">
-            {sources.map(s => {
-              const label = <><FileText size={12} />{s.document}{s.doc_type && <span className="opacity-70">· {s.doc_type}</span>}</>
-              const cls = 'inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700 dark:bg-brand-700/30 dark:text-brand-100'
-              return /^https?:\/\//.test(s.source_url || '')
-                ? <a key={s.document} href={s.source_url} target="_blank" rel="noopener noreferrer" title={s.category || ''} className={`${cls} hover:underline`}>{label}<ExternalLink size={11} /></a>
-                : <span key={s.document} title={s.category || ''} className={cls}>{label}</span>
-            })}
+    </div>
+  )
+}
+
+function CopyButton({ text }) {
+  const [done, setDone] = useState(false)
+  return (
+    <button type="button" title="Copier la réponse" aria-label="Copier la réponse"
+      onClick={() => navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500) })}
+      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+      {done ? <Check size={14} /> : <Copy size={14} />}{done ? 'Copié' : 'Copier'}
+    </button>
+  )
+}
+
+function Message({ m, onTicket }) {
+  if (m.role === 'user') {
+    return (
+      <div className="animate-pop flex justify-end">
+        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed text-slate-800 dark:bg-slate-800 dark:text-slate-100">
+          {m.content}
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="animate-pop flex gap-4">
+      <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-600 text-white shadow-sm">
+        <GraduationCap size={16} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="mb-1 text-sm font-semibold text-slate-900 dark:text-white">Assistant</p>
+        {m.pending && !m.content ? (
+          <div className="flex items-center gap-2 py-1.5 text-sm text-slate-500">
+            <span className="flex gap-1">
+              {[0, 160, 320].map(d => <span key={d} style={{ animationDelay: `${d}ms` }} className="dot-blink h-1.5 w-1.5 rounded-full bg-slate-400" />)}
+            </span>
+            Recherche dans les documents…
           </div>
+        ) : m.error ? (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{m.content}</div>
+        ) : (
+          <div className={`prose-chat text-slate-700 dark:text-slate-200 ${m.pending ? 'streaming' : ''}`}><Markdown>{m.content}</Markdown></div>
         )}
-        {m.suggestTicket && (
-          <Button variant="outline" className="mt-3 !px-3 !py-1.5 text-xs" onClick={onTicket}>
-            <LifeBuoy size={14} /> Créer un ticket
-          </Button>
+
+        {m.verified === 'ok' && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900">
+            <ShieldCheck size={13} /> Réponse vérifiée dans les documents
+          </p>
+        )}
+        {m.verified === 'partial' && m.unsupported?.length > 0 && (
+          <details className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            <summary className="flex cursor-pointer items-center gap-2 font-medium"><ShieldAlert size={15} /> Une partie de la réponse n'a pas été trouvée dans les cours</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-6 text-[13px]">{m.unsupported.map(s => <li key={s}>{s}</li>)}</ul>
+          </details>
+        )}
+
+        <Sources sources={m.sources} />
+
+        {!m.pending && (m.content || m.suggestTicket) && (
+          <div className="mt-3 flex flex-wrap items-center gap-1">
+            {m.content && !m.error && <CopyButton text={m.content} />}
+            {m.suggestTicket && (
+              <button type="button" onClick={onTicket}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-brand-900/20">
+                <LifeBuoy size={14} /> Poser la question à l'administration
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>
   )
 }
 
-export default function Chat() {
-  const [messages, setMessages] = useState([])
+function Composer({ value, onChange, onSend, busy, autoFocus }) {
+  const ref = useRef(null)
+  useEffect(() => {  // grow with the text, up to about 8 lines
+    const t = ref.current
+    if (!t) return
+    t.style.height = 'auto'
+    t.style.height = `${Math.min(t.scrollHeight, 200)}px`
+  }, [value])
+  return (
+    <form onSubmit={e => { e.preventDefault(); onSend(value) }}
+      className="flex items-end gap-2 rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 dark:border-slate-700 dark:bg-slate-900">
+      <textarea ref={ref} rows={1} value={value} autoFocus={autoFocus} onChange={e => onChange(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend(value) } }}
+        placeholder="Posez votre question en français ou en darija…" aria-label="Votre question"
+        className="flex-1 resize-none bg-transparent px-2.5 py-2 text-[15px] leading-6 outline-none placeholder:text-slate-400" />
+      <button type="submit" disabled={busy || !value.trim()} aria-label="Envoyer"
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500">
+        {busy ? <Spinner size={15} /> : <ArrowUp size={18} strokeWidth={2.25} />}
+      </button>
+    </form>
+  )
+}
+
+export default function Chat({ student }) {
+  // the conversation survives switching pages (cleared on sign-out or "Nouvelle conversation")
+  const [messages, setMessages] = useState(() => {
+    try { return (JSON.parse(sessionStorage.getItem('chat')) || []).filter(m => !m.pending) } catch { return [] }
+  })
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [ticketFor, setTicketFor] = useState(null)
   const bottom = useRef(null)
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    sessionStorage.setItem('chat', JSON.stringify(messages.filter(m => !m.pending)))
+  }, [messages])
 
   async function ask(q) {
     q = q.trim()
@@ -73,10 +169,16 @@ export default function Chat() {
     setBusy(true)
     const history = messages.filter(m => !m.pending && !m.error).map(m => ({ role: m.role, content: m.content }))
     setMessages(ms => [...ms, { role: 'user', content: q }, { role: 'assistant', pending: true }])
+    // the answer appears word by word; the final event brings the checks (verified, refusal) and replaces it
+    const live = patch => setMessages(ms => [...ms.slice(0, -1), { ...ms[ms.length - 1], ...patch(ms[ms.length - 1]) }])
     try {
-      const r = await api.chat(q, history)
+      const r = await api.chatStream(q, history, ev => {
+        if (ev.delta) live(m => ({ content: (m.content || '') + ev.delta }))
+        if (ev.sources) live(() => ({ sources: ev.sources }))
+      })
       setMessages(ms => [...ms.slice(0, -1), {
         role: 'assistant', content: r.answer, sources: r.sources, suggestTicket: r.suggest_ticket, question: q,
+        verified: r.verified, unsupported: r.unsupported,
       }])
     } catch (e) {
       setMessages(ms => [...ms.slice(0, -1), {
@@ -89,56 +191,74 @@ export default function Chat() {
   }
 
   const empty = messages.length === 0
+  const name = firstName(student)
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-7.5rem)] max-w-3xl flex-col">
-      <div className="flex-1 space-y-5 overflow-y-auto px-1 pb-4">
-        {empty ? (
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <div className="mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-500/30">
-              <Sparkles size={30} />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Bonjour ! Comment puis-je vous aider ?</h1>
-            <p className="mt-2 max-w-md text-slate-500 dark:text-slate-400">
-              Posez vos questions sur le règlement, les horaires, les examens… en français, en arabe ou en darija.
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-6 dark:border-slate-800">
+        <div className="min-w-0">
+          <h1 className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">Assistant</h1>
+          <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Répond à partir des documents de l'école
+          </p>
+        </div>
+        {!empty && (
+          <button type="button" onClick={() => setMessages([])} disabled={busy}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            <SquarePen size={15} /> Nouvelle conversation
+          </button>
+        )}
+      </div>
+
+      {empty ? (
+        <div className="relative flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-10">
+          <Aurora />
+          <div className="relative w-full max-w-2xl">
+            <div className="animate-float mb-6 w-fit drop-shadow-[0_14px_20px_rgba(30,55,132,0.35)]"><Cube size={52} /></div>
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
+              Bonjour{name ? ` ${name}` : ''}, que voulez-vous savoir ?
+            </h2>
+            <p className="mt-2 text-slate-500 dark:text-slate-400">
+              Cours, examens, règlement, vie de l'école : chaque réponse cite ses sources.
             </p>
-            <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
-              {SUGGESTIONS.map(s => (
-                <button key={s} onClick={() => ask(s)}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 text-left text-sm transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-                  {s}
-                </button>
+            <div className="mt-6 rounded-2xl shadow-[0_20px_50px_-24px_rgba(30,55,132,0.45)]"><Composer value={input} onChange={setInput} onSend={ask} busy={busy} autoFocus /></div>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {SUGGESTIONS.map(({ icon: Icon, tag, text }) => (
+                <Tilt as="button" key={text} type="button" onClick={() => ask(text)}
+                  className="glass group flex items-start gap-3 rounded-xl border border-slate-200/80 p-3.5 text-left hover:border-brand-300 dark:border-slate-800 dark:hover:border-brand-700">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500 transition group-hover:bg-brand-50 group-hover:text-brand-600 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-brand-900/30">
+                    <Icon size={16} />
+                  </span>
+                  <span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">{tag}</span>
+                    <span className="block text-sm text-slate-700 dark:text-slate-200">{text}</span>
+                  </span>
+                </Tilt>
               ))}
             </div>
           </div>
-        ) : (
-          messages.map((m, i) => (
-            <Message key={i} m={m} onTicket={() => setTicketFor({ question: m.question, aiAnswer: m.error ? null : m.content })} />
-          ))
-        )}
-        <div ref={bottom} />
-      </div>
-
-      <form onSubmit={e => { e.preventDefault(); ask(input) }}
-        className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-        {!empty && (
-          <Button type="button" variant="ghost" className="!p-2.5" title="Nouvelle conversation" onClick={() => setMessages([])}>
-            <RotateCcw size={18} />
-          </Button>
-        )}
-        <textarea rows={1} value={input} onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input) } }}
-          placeholder="Écrivez votre question…"
-          className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm outline-none" />
-        <Button type="submit" disabled={busy || !input.trim()} className="!p-2.5">
-          {busy ? <Spinner /> : <SendHorizontal size={18} />}
-        </Button>
-      </form>
+        </div>
+      ) : (
+        <>
+          <div className="flex-1 overflow-y-auto">
+            <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6">
+              {messages.map((m, i) => (
+                <Message key={i} m={m} onTicket={() => setTicketFor({ question: m.question, aiAnswer: m.error ? null : m.content })} />
+              ))}
+              <div ref={bottom} />
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-3xl px-4 pb-4 sm:px-6">
+            <Composer value={input} onChange={setInput} onSend={ask} busy={busy} />
+            <p className="mt-2 text-center text-[11px] text-slate-400">L'assistant peut se tromper : vérifiez les sources pour les informations importantes.</p>
+          </div>
+        </>
+      )}
 
       <TicketModal open={!!ticketFor} onClose={() => setTicketFor(null)} {...(ticketFor || {})}
         onCreated={t => setMessages(ms => [...ms, {
           role: 'assistant',
-          content: `✅ Ticket **#${t.id}** créé. L'administration vous répondra bientôt${t.student_email ? ' par email' : ''}.`,
+          content: `Ticket **#${t.id}** créé. L'administration vous répondra bientôt${t.student_email ? ' par email' : ''} ; suivez-le dans « Suivre un ticket ».`,
         }])} />
     </div>
   )

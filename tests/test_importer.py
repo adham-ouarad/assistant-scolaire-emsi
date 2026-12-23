@@ -72,7 +72,7 @@ def test_full_workflow(tmp_path):
     java = next(i for i in pair if i["status"] == "importé")
     assert java["category"] == "IIR S6 · Programmation Java" and java["doc_type"] == "Cours"
     td = items["IIR/S7/TD1 Android.pdf"]
-    assert td["status"] == "importé" and td["doc_type"] == "TD" and "module non détecté(e)" in td["warnings"]
+    assert td["status"] == "importé" and td["doc_type"] == "TD" and td["category"] == "IIR S7 · Android"  # module from the file name
     csv_item = items["sans_infos.pdf"]
     assert csv_item["category"] == "IIR S7 · Recherche opérationnelle" and csv_item["source_url"] == "https://exemple.ma/ro"
     assert items["scan.pdf"]["status"] == "erreur" and "scanné" in items["scan.pdf"]["message"]

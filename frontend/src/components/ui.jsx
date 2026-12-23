@@ -1,31 +1,31 @@
 // Small shared UI primitives (Tailwind)
 
 export const Card = ({ className = '', ...p }) => (
-  <div className={`rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${className}`} {...p} />
+  <div className={`rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900 ${className}`} {...p} />
 )
 
 export const Button = ({ variant = 'primary', className = '', ...p }) => {
   const styles = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm',
+    primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm focus-visible:ring-4 focus-visible:ring-brand-500/20',
     ghost: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
-    outline: 'border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800',
+    outline: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:bg-transparent dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800',
     danger: 'text-red-600 hover:bg-red-50 dark:hover:bg-red-950',
   }
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
       {...p}
     />
   )
 }
 
-const field = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950'
+const field = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 dark:border-slate-700 dark:bg-slate-900'
 export const Input = ({ className = '', ...p }) => <input className={`${field} ${className}`} {...p} />
 export const Textarea = ({ className = '', ...p }) => <textarea className={`${field} ${className}`} {...p} />
 export const Select = ({ className = '', ...p }) => <select className={`${field} ${className}`} {...p} />
 
 export const Label = ({ children, ...p }) => (
-  <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400" {...p}>{children}</label>
+  <label className="mb-1.5 block text-[13px] font-medium text-slate-700 dark:text-slate-300" {...p}>{children}</label>
 )
 
 export const STATUS = {
@@ -54,7 +54,7 @@ export function Modal({ open, onClose, title, children }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="animate-pop w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900" onClick={e => e.stopPropagation()}>
+      <div className="animate-pop w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900" onClick={e => e.stopPropagation()}>
         <h2 className="mb-4 text-lg font-semibold">{title}</h2>
         {children}
       </div>

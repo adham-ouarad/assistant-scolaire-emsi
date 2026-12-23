@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Copy, FileSpreadsheet, FileText, FolderInput, Play, Square, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Copy, Download, FileSpreadsheet, FileText, FolderInput, Play, Square, XCircle } from 'lucide-react'
 import { api } from '../api'
 import { Button, Card, Input, Label, Spinner } from './ui'
 
@@ -43,6 +43,71 @@ function Reports({ refreshKey }) {
   )
 }
 
+function DownloadWatch({ reloadStats }) {
+  const [w, setW] = useState(null)
+  const [form, setForm] = useState(null)
+  const [error, setError] = useState('')
+  const last = useRef(0)
+  const load = useCallback(() => api.watchStatus().then(s => {
+    setW(s)
+    setForm(f => f || { folder: s.folder, default_filiere: s.default_filiere || '' })
+    const n = s.counts?.['importé'] || 0
+    if (n !== last.current) { last.current = n; reloadStats?.() }
+  }).catch(e => setError(e.message)), [reloadStats])
+  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t) }, [load])
+  async function save(enabled) {
+    setError('')
+    try { setW(await api.watchSet({ enabled, folder: form.folder, default_filiere: form.default_filiere })) } catch (e) { setError(e.message) }
+  }
+  if (!w || !form) return null
+  return (
+    <Card className="space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30"><Download size={20} /></div>
+          <div>
+            <h3 className="font-semibold">Import automatique des téléchargements</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Chaque PDF enregistré dans ce dossier est ajouté au chatbot en quelques secondes. Les autres fichiers de l'ordinateur ne sont jamais lus.</p>
+          </div>
+        </div>
+        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${w.enabled ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+          {w.enabled ? (w.current ? 'Import en cours…' : 'Actif') : 'Arrêté'}
+        </span>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+        <div><Label>Dossier surveillé</Label><Input value={form.folder} onChange={e => setForm({ ...form, folder: e.target.value })} /></div>
+        <div><Label>Filière par défaut</Label><Input value={form.default_filiere} onChange={e => setForm({ ...form, default_filiere: e.target.value })} placeholder="AP = 1ère/2ème année" /></div>
+      </div>
+      {(error || w.error) && <p className="text-sm text-red-600">{error || w.error}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        {w.enabled
+          ? <><Button variant="outline" onClick={() => save(false)}><Square size={14} /> Arrêter</Button><Button variant="ghost" onClick={() => save(true)}>Enregistrer les réglages</Button></>
+          : <Button onClick={() => save(true)}><Play size={16} /> Activer</Button>}
+        {w.enabled && <span className="text-xs text-slate-500">{w.waiting > 0 ? `${w.waiting} fichier(s) en cours de téléchargement` : `Vérifié à ${w.last_scan || '—'}`}</span>}
+      </div>
+      {w.current && <p className="truncate text-xs text-slate-500">En cours : {w.current}</p>}
+      {w.history.length > 0 && (
+        <div className="max-h-72 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="w-full text-left text-xs">
+            <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800"><tr><th className="px-3 py-2">Heure</th><th className="px-3 py-2">Statut</th><th className="px-3 py-2">Fichier</th><th className="px-3 py-2">Catégorie · détail</th></tr></thead>
+            <tbody>
+              {w.history.map(h => (
+                <tr key={h.at + h.path} className="border-t border-slate-100 align-top dark:border-slate-800">
+                  <td className="whitespace-nowrap px-3 py-2 text-slate-400">{h.at}</td>
+                  <td className="px-3 py-2"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 font-semibold ${TONE[h.status] || ''}`}>{h.status}</span></td>
+                  <td className="px-3 py-2 font-medium">{h.file}</td>
+                  <td className="px-3 py-2">{h.status === 'importé' ? `${h.category}${h.doc_type ? ` · ${h.doc_type}` : ''} · ${h.chunks} passages` : h.message}
+                    {h.warnings?.length > 0 && <p className="text-amber-700 dark:text-amber-400">{h.warnings.join(' · ')}</p>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  )
+}
+
 export default function FolderImport({ reloadStats }) {
   const [form, setForm] = useState({ folder: localStorage.importFolder || '', csv_path: '', default_filiere: '', dry_run: true, update: false })
   const [status, setStatus] = useState(null)
@@ -79,6 +144,7 @@ export default function FolderImport({ reloadStats }) {
 
   return (
     <div className="space-y-5">
+      <DownloadWatch reloadStats={reloadStats} />
       <Card>
         <form onSubmit={start} className="space-y-4">
           <div className="flex items-start gap-3">

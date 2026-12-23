@@ -32,13 +32,14 @@ from pydantic import BaseModel
 from pypdf import PdfReader
 from sqlalchemy.orm import Session
 
-from . import ollama_client, rag
+from . import files, hybrid, ollama_client, rag
 from .db import Chunk, Document, SessionLocal, init_db, now
 
 log = logging.getLogger("importer")
 logging.getLogger("pypdf").setLevel(logging.ERROR)  # damaged PDFs are reported per file, not as warnings
 REPORTS_DIR = Path(__file__).resolve().parent.parent / "data" / "import_reports"
 EMBED_RETRIES = (5, 15, 30)  # seconds to wait before each retry when Ollama fails
+RUN_LOCK = threading.Lock()
 MIN_TEXT_CHARS = 200          # below this the PDF is probably scanned (images only)
 
 # ---------------------------------------------------------------- detection rules
@@ -50,13 +51,14 @@ FILIERES = {  # canonical code -> patterns (matched on normalized, accent-free l
     "IAII": [r"\biaii\b", r"\baii\b", r"automatismes?"],
     "GESI": [r"\bgesi\b", r"genie electrique"],
     "GF": [r"\bgf\b", r"genie financier"],
-    "AP": [r"\b[12]\s?ap\b", r"\bprepa\b", r"cycle preparatoire"],
+    "AP": [r"\b[12]\s?ap\b", r"\bap\s?[12]\b", r"\bcp\s?[12]\b", r"\bprepas?\b", r"cycle preparatoire",
+           r"classes? preparatoires?", r"\b[12]\s?(ere|eme|er|e)?\s?annee\b"],
 }
 YEAR_RE = re.compile(r"(?<![a-z0-9])([1-5])\s?(iir|gc|gi|iaii|gesi|gf|ap)(?![a-z])")
 SEM_RE = re.compile(r"(?<![a-z0-9])(?:s|semestre\s?)(10|[1-9])(?![0-9])")
 DOC_TYPES = [  # first match wins, checked on the file name then on the first page
     ("Correction", r"corrig|correction|solution"),
-    ("Examen", r"examen|\bexam\b|controle|rattrapage|\bds\s?\d|partiel|epreuve"),
+    ("Examen", r"examen|\bexam\b|controle|rattrapage|\bds\s?\d|\bpartiel\b|epreuve"),
     ("TD", r"\btd\s?\d*\b|travaux diriges"),
     ("TP", r"\btp\s?\d*\b|travaux pratiques"),
     ("Résumé", r"resume|synthese|fiche de revision|revision"),
@@ -128,6 +130,37 @@ def module_from_keywords(name: str, text: str, known: list[str]) -> str | None:
         if words and hits > best_hits and hits >= max(1, len(words) // 2):
             best, best_hits = mod, hits
     return best
+
+
+FILENAME_NOISE = [  # words of a file name that say nothing about the module
+    r"\b[1-5]\s?(iir|gc|gi|iaii|gesi|gf|ap)\b", r"\b(iir|gc|gi|iaii|gesi|gf|ap|cp)\s?[12]?\b", r"\bemsi\b",
+    r"\bs(emestre)?\s?\d{1,2}\b", r"\b[12]\s?(ere|ère|eme|ème|er|e)?\s?ann[ée]e\b", r"classes? pr[ée]paratoires?",
+    r"\bpr[ée]pas?\b", r"\b(cours|support|polycopi[ée]|td|tp|examen|exam|contr[ôo]le|rattrapage|partiel|corrig[ée]e?s?"
+    r"|correction|solutions?|r[ée]sum[ée]|synth[èe]se|fiche de r[ée]vision|s[ée]rie|exercices?)\s?n?°?\d*\b",
+    r"\bchap(itre)?\.?\s?\d*\b", r"\b(19|20)\d{2}(\s?[-/]\s?(19|20)?\d{2})?\b", r"\bv\d+\b", r"\((copie|\d+)\)",
+]
+GENERIC_NAMES = {"fiche", "document", "doc", "scan", "copie", "fichier", "nouveau", "untitled", "sans titre", "download"}
+
+
+def module_from_filename(name: str) -> str | None:
+    """'2AP Analyse 3 - Séries.pdf' -> 'Analyse 3'; 'TD Mécanique du point.pdf' -> 'Mécanique du point'."""
+    stem = re.sub(r"\.pdf$", "", name, flags=re.I).replace("_", " ")
+    for part in re.split(r"\s[-–—:]\s|\s?\|\s?", stem):
+        for pat in FILENAME_NOISE:
+            part = re.sub(pat, " ", part, flags=re.I)
+        part = re.sub(r"\s+", " ", part).strip(" -–.,:;()[]")
+        if len(re.findall(r"[^\W\d_]", part)) >= 3 and norm(part) not in GENERIC_NAMES:
+            return part[0].upper() + part[1:]
+    return None
+
+
+def ap_year(*texts: str) -> str | None:
+    """1st or 2nd year of the preparatory cycle: '2AP', 'AP1', 'CP2', '1ère année'."""
+    for t in texts:
+        n = norm(t or "")
+        if m := re.search(r"(?<![a-z0-9])([12])\s?ap\b|\b(?:ap|cp)\s?([12])\b|\b([12])\s?(?:ere|eme|er|e)?\s?annee\b", n):
+            return next(g for g in m.groups() if g)
+    return None
 
 
 def category_of(filiere: str | None, semester: str | None, module: str | None) -> str:
@@ -220,7 +253,8 @@ def embed_with_retry(chunks: list[str], cancel: threading.Event) -> list[list[fl
 
 class ImportJob:
     def __init__(self, folder: str | Path, csv_path: str | Path | None = None, dry_run: bool = False,
-                 update: bool = False, default_filiere: str | None = None, on_progress=None):
+                 update: bool = False, default_filiere: str | None = None, on_progress=None,
+                 files: list[Path] | None = None, write_report: bool = True):
         self.folder = Path(folder).expanduser().resolve()
         if not self.folder.is_dir():
             raise ValueError(f"Dossier introuvable : {self.folder}")
@@ -233,6 +267,8 @@ class ImportJob:
         self.dry_run, self.update = dry_run, update
         self.default_filiere = (default_filiere or "").upper() or None
         self.on_progress = on_progress
+        self.only_files = files            # import just these PDFs of the folder (download watcher)
+        self.write_report = write_report
         self.cancel = threading.Event()
         self.items: list[Item] = []
         self.state = "prêt"
@@ -270,10 +306,12 @@ class ImportJob:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         self.report_dir = REPORTS_DIR / (stamp + ("-simulation" if self.dry_run else ""))
         try:
-            files = sorted(p for p in self.folder.rglob("*") if p.is_file() and p.suffix.lower() == ".pdf")
+            files = sorted(self.only_files if self.only_files is not None else
+                           (p for p in self.folder.rglob("*") if p.is_file() and p.suffix.lower() == ".pdf"))
             self.items = [Item(file=p.name, path=str(p.relative_to(self.folder)).replace("\\", "/")) for p in files]
             meta = load_metadata(self.csv_path)
             self._emit()
+            RUN_LOCK.acquire()  # one writer at a time: admin import and download watcher never overlap
             db = SessionLocal()
             try:
                 ctx = self._context(db)
@@ -298,6 +336,7 @@ class ImportJob:
                     self._emit()
             finally:
                 db.close()
+                RUN_LOCK.release()
             self.state = "annulé" if self.cancel.is_set() else "terminé"
         except Exception as e:
             self.state, self.fatal = "échec", str(e)
@@ -306,7 +345,8 @@ class ImportJob:
             self.current = ""
             self.finished_at = time.time()
             try:
-                self._write_reports()
+                if self.write_report:
+                    self._write_reports()
             except Exception as e:
                 self.fatal = (self.fatal + " | " if self.fatal else "") + f"Rapport non écrit : {e}"
                 log.exception("report failed")
@@ -353,7 +393,7 @@ class ImportJob:
 
         text, item.pages, first_page = extract_pdf(data)
         th = text_hash(text)
-        chunks = rag.split_text(text)
+        chunks = rag.split_text(hybrid.clean(text))  # repair garbled accents before embedding
 
         # 2) duplicates by content (same text, other file name or re-saved PDF)
         if (d := ctx["by_text"].get(th)) is not None:
@@ -383,11 +423,13 @@ class ImportJob:
             item.semester = f"S{item.semester}"
         item.semester = item.semester or detect_semester(*hints) or detect_semester(first_page[:600])
         item.module = rec.get("module") or module_from_folders(rel_parts) or module_from_keywords(
-            item.file, text, sorted(ctx["modules"].get((item.filiere, item.semester), set())))
+            item.file, text, sorted(ctx["modules"].get((item.filiere, item.semester), set()))) \
+            or module_from_filename(item.file)
         item.doc_type = rec.get("doc_type") or detect_doc_type(item.file, first_page)
         item.source_url = rec.get("source_url") or None
-        item.category = category_of(item.filiere, item.semester, item.module)
-        for label, value in (("filière", item.filiere), ("semestre", item.semester),
+        year = ap_year(*hints, first_page[:600]) if item.filiere == "AP" and not item.semester else None
+        item.category = category_of(f"AP{year}" if year else item.filiere, item.semester, item.module)
+        for label, value in (("filière", item.filiere), ("semestre", item.semester or year),
                              ("module", item.module), ("type", item.doc_type)):
             if not value:
                 item.warnings.append(f"{label} non détecté(e)")
@@ -420,6 +462,9 @@ class ImportJob:
             db.delete(old)
         db.commit()
         self._verify(doc.id, len(chunks), item.file_hash, ctx["dim"] or len(vectors[0]))
+        files.keep(doc.id, item.file, path)
+        if old is not None:
+            files.remove(old.id)
 
         item.status, item.doc_id, item.chunks = "importé", doc.id, len(chunks)
         item.message = f"remplace l'ancien id {old.id}" if old is not None else ""

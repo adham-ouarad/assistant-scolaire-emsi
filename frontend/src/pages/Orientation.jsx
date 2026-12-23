@@ -92,10 +92,10 @@ export default function Orientation() {
 
   const header = (
     <div className="text-center">
-      <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-500/30">
+      <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-brand-600 text-white shadow-sm">
         <Compass size={28} />
       </div>
-      <h1 className="text-3xl font-bold tracking-tight">Orientation 3e année</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Orientation 3e année</h1>
       <p className="mx-auto mt-2 max-w-xl text-slate-500 dark:text-slate-400">
         Tu passes en cycle ingénieur et tu hésites entre les options ? Réponds à {qs.length} questions :
         on te dit quelles options te correspondent, ce qu'on y apprend et ce qu'elles valent sur le marché.
