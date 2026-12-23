@@ -47,13 +47,22 @@ EXTRAITS :
 {passages}"""
 
 
+PREFIX = re.compile(r"^([A-Z]{2,5}\d?)(?: (S\d+))? · ")
+
+
 def semester(category: str) -> str:
-    m = re.match(r"IIR (S\d+)", category)
-    return f"IIR {m.group(1)}" if m else "IIR S5"
+    """'AP S2 · Analyse' -> 'AP S2'; the first IIR S5 modules were imported without a prefix."""
+    m = PREFIX.match(category)
+    return " ".join(x for x in m.groups() if x) if m else "IIR S5"
 
 
 def module_name(category: str) -> str:
-    return re.sub(r"^IIR S\d+ · ", "", category)
+    return PREFIX.sub("", category)
+
+
+def semester_order(label: str) -> tuple:
+    filiere, _, sem = label.partition(" ")
+    return (not filiere.startswith("AP"), filiere, int(sem[1:]) if sem[1:].isdigit() else 0)
 
 
 @router.get("/modules")
@@ -61,7 +70,7 @@ def modules(db: Session = Depends(get_db)):
     rows = (db.query(Document.category, func.count(Document.id)).group_by(Document.category).all())
     out = [{"category": c, "semester": semester(c), "name": module_name(c), "documents": n}
            for c, n in rows if c not in SKIP_CATEGORIES]
-    return sorted(out, key=lambda m: (int(m["semester"].split("S")[1]), m["name"]))
+    return sorted(out, key=lambda m: (semester_order(m["semester"]), m["name"]))
 
 
 def pick_passages(db: Session, category: str, topic: str) -> list[Chunk]:

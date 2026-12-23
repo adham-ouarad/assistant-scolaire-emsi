@@ -81,3 +81,10 @@ def test_rejects_bad_questions():
     assert rejected("Combien de niveaux ?", ["32 niveaux", "16 niveaux", "64 niveaux", "128 niveaux"], [passage]) is None
     assert clean_text("Les donnØes de la requŒte, systŁme") == "Les données de la requête, système"
     assert clean_text("Øresund") == "Øresund"  # a lone character is left alone
+
+
+def test_preparatory_modules_are_not_shown_as_iir():
+    assert (quiz.semester("AP · Probabilités"), quiz.module_name("AP · Probabilités")) == ("AP", "Probabilités")
+    assert (quiz.semester("IIR S6 · Java"), quiz.module_name("IIR S6 · Java")) == ("IIR S6", "Java")
+    assert quiz.semester("Compilation") == "IIR S5"
+    assert sorted(["IIR S5", "AP", "IIR S9"], key=quiz.semester_order)[0] == "AP"
