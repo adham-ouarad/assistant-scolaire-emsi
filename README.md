@@ -19,6 +19,7 @@ frontend/             React 19 + Vite + Tailwind CSS 4 + lucide-react
   src/pages/TrackTicket.jsx  suivi d'un ticket (n° + email)
   src/pages/Admin.jsx        tableau de bord : stats, tickets (réponse/statut), documents (glisser-déposer)
 tests/                tests pytest (Ollama mocké)
+DEMO.md               script de la démo de 3 minutes
 docs_exemple/       document de démonstration
 ```
 

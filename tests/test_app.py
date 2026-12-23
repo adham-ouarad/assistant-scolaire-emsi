@@ -119,6 +119,18 @@ def test_darija_rewritten_to_french():
     assert rag.to_french("eatini cours de UNIX") == "donne-moi cours de UNIX"
 
 
+def test_school_life_questions_search_the_rules_only(client):
+    for name, cat, text in [("regles.txt", "règlement", "Toute absence doit être justifiée."),
+                            ("cours.txt", "Java", "absence absence absence")]:
+        client.post("/api/documents", headers=ADMIN, data={"category": cat}, files={"file": (name, text.encode())})
+    r = client.post("/api/chat", json={"question": "kifach n justifier l ghiyab dyali ?"}).json()
+    assert r["sources"] and all(s["category"] == "règlement" for s in r["sources"])
+    for q in ["À quelle heure ferme le portail ?", "Que faire si je rate un examen ?", "quand les examens ?"]:
+        assert rag.SCHOOL_LIFE.search(q), q
+    for q in ["absence de collision dans un réseau", "Examen Java avec correction", "Explique les triggers"]:
+        assert not rag.SCHOOL_LIFE.search(q), q
+
+
 def test_admin_insights_log_chat_questions(client):
     client.post("/api/documents", headers=ADMIN, data={"category": "règlement"},
                 files={"file": ("reglement.txt", "Les absences doivent être justifiées sous 48h.".encode(), "text/plain")})

@@ -1,5 +1,6 @@
 """Ingestion (chunk + embed) and retrieval-augmented answering."""
 import io
+import re
 
 import numpy as np
 from pypdf import PdfReader
@@ -64,6 +65,8 @@ DARIJA_FR = [
     ("f", "dans"), ("fl", "dans le"), ("l", "le"), ("w", "et"), ("o", "et"), ("3la", "sur"), ("m3a", "avec"),
     ("bzaf", "beaucoup"), ("mzyan", "bien"), ("daba", "maintenant"), ("db", "maintenant"), ("ana", "je"),
     ("3afak", "s'il te plaît"), ("afak", "s'il te plaît"), ("kifma", "comme"), ("mn", "de"), ("men", "de"),
+    ("ghiyab", "absence"), ("lghiyab", "absence"), ("ghiab", "absence"), ("lghiab", "absence"), ("ghyab", "absence"),
+    ("njustifier", "justifier"), ("n", "je"), ("lbab", "portail"), ("tsed", "ferme"), ("kaytsed", "ferme"), ("kitsed", "ferme"),
 ]
 
 
@@ -129,9 +132,22 @@ def ingest(db: Session, filename: str, content: bytes, category: str = "general"
 
 # ---------- retrieval ----------
 
+RULES_CATEGORY = "règlement"
+# School-life questions (absence, gate, exam dates...). Short words like "examen" match dozens of course PDFs
+# better than the school rules, so these questions are searched in the rules only.
+# "absence de/d'" is left out: it is usually technical ("absence de collision").
+SCHOOL_LIFE = re.compile(
+    r"\babsences?\b(?!\s+(?:de\b|d['’]))|\babsente?s?\b|\bportail\b|\bblouse\b|\brèglement\b|\bcertificat médical\b"
+    r"|\b(?:quand|dates?)\b.*\b(?:examens?|contrôles?)\b|\bexamens? semestriels?\b"
+    r"|\b(?:rate|raté|rater|manqué|manque|manquer)\b.*\b(?:examen|contrôle)\b|\bheures?\b.*\bcours\b", re.IGNORECASE)
+
+
 def search(db: Session, query: str, k: int | None = None) -> list[tuple[Chunk, float]]:
     k = k or settings.top_k
-    rows = db.query(Chunk).all()
+    rows = []
+    if SCHOOL_LIFE.search(query):
+        rows = db.query(Chunk).join(Document).filter(Document.category == RULES_CATEGORY).all()
+    rows = rows or db.query(Chunk).all()
     if not rows:
         return []
     q = np.asarray(ollama_client.embed([query])[0], dtype=np.float32)
