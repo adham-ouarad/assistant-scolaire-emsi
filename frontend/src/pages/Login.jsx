@@ -82,7 +82,7 @@ export default function Login({ onSignedIn, domains = [] }) {
           </div>
         </section>
 
-        <Tilt max={3} className="mx-auto w-full max-w-md rounded-2xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
+        <Tilt max={3} className="order-first mx-auto w-full max-w-md rounded-2xl lg:order-none shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
         <Card className="w-full text-slate-900 dark:text-slate-100">
           {step === 'email' ? (
             <form onSubmit={sendCode} className="space-y-5">
