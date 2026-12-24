@@ -39,7 +39,7 @@ function Sources({ sources }) {
           return (
             <Card key={s.document} {...(href ? { href, target: '_blank', rel: 'noopener noreferrer' } : { type: 'button', onClick: clickable ? open : undefined, disabled: !clickable })}
               title={clickable ? 'Ouvrir le document' : s.document}
-              className="group flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700 dark:hover:bg-brand-900/20">
+              className="group flex min-w-0 items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700 dark:hover:bg-brand-900/20">
               <FileText size={15} className="mt-0.5 shrink-0 text-slate-400 group-hover:text-brand-600" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium text-slate-700 dark:text-slate-200">{s.document}</span>
