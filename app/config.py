@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     chat_max_tokens: int = 450   # longest answer, in tokens (about 300 words)
     keep_alive: str = "1h"       # keep models loaded between questions (Ollama's default unloads after 5 min)
     warm_up: bool = True         # load the models when the server starts
+
+    # --- protections for a server reachable from the internet (app/security.py) ---
+    api_docs: bool = False        # /docs and /openapi.json list every route: off unless developing
+    chat_per_minute: int = 12     # questions per student (or address) per minute
+    quiz_per_minute: int = 6      # quiz requests per student per minute (the quiz model is slow)
+    max_upload_mb: int = 50
     verify_answers: bool = True  # check each answer sentence against the passages (app/verify.py)
     search_mode: str = "hybrid"  # embeddings + keywords (BM25); "semantic" = embeddings only (old)
     min_score: float = 0.45  # below this similarity, the assistant proposes a ticket

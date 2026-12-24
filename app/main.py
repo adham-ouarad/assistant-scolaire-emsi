@@ -5,13 +5,14 @@ import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import assessment, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag
+from . import (access, assessment, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag,
+               security)
 from .auth import require_student
 from .watcher import router as watch_router, watcher
 from .config import settings
@@ -42,12 +43,18 @@ async def lifespan(_: FastAPI):
     watcher.stop()
 
 
-app = FastAPI(title="Assistant scolaire", version="0.2.0", lifespan=lifespan)
+docs = {} if settings.api_docs else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+app = FastAPI(title="Assistant scolaire", version="0.2.0", lifespan=lifespan, **docs)
+app.add_middleware(security.SecurityHeaders)
 
 
-def require_admin(x_admin_token: str = Header(default="")) -> None:
-    if not secrets.compare_digest(x_admin_token.encode(), settings.admin_token.encode()):
+def require_admin(request: Request, x_admin_token: str = Header(default="")) -> None:
+    if not security.admin_ok(request, x_admin_token):
         raise HTTPException(401, "Token admin invalide")
+
+
+def quiz_limit(request: Request, student: str | None = Depends(require_student)) -> None:
+    security.check_rate(request, "quiz", settings.quiz_per_minute, who=student)
 
 
 @app.exception_handler(OllamaError)
@@ -66,7 +73,8 @@ def health():
 app.include_router(auth.router)
 app.include_router(assessment.router, dependencies=[Depends(require_student)])
 app.include_router(orientation.router, dependencies=[Depends(require_student)])
-app.include_router(quiz.router, dependencies=[Depends(require_student)])
+app.include_router(quiz.router, dependencies=[Depends(quiz_limit)])
+app.include_router(access.make_router(require_admin))
 
 
 app.include_router(insights.router(require_admin))
@@ -82,7 +90,8 @@ def admin_assessments(db: Session = Depends(get_db)):
 # ---------- chat (RAG) ----------
 
 @app.post("/api/chat", response_model=ChatResponse)
-def chat(req: ChatRequest, db: Session = Depends(get_db), _: str | None = Depends(require_student)):
+def chat(req: ChatRequest, request: Request, db: Session = Depends(get_db), student: str | None = Depends(require_student)):
+    security.check_rate(request, "chat", settings.chat_per_minute, who=student)
     history = [m.model_dump() for m in req.history]
     result = rag.answer(db, req.question, history)
     insights.log_chat(db, req.question, rag.detect_language(req.question), result)
@@ -90,7 +99,9 @@ def chat(req: ChatRequest, db: Session = Depends(get_db), _: str | None = Depend
 
 
 @app.post("/api/chat/stream")
-def chat_stream(req: ChatRequest, db: Session = Depends(get_db), _: str | None = Depends(require_student)):
+def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(get_db),
+                student: str | None = Depends(require_student)):
+    security.check_rate(request, "chat", settings.chat_per_minute, who=student)
     """The same answer as /api/chat, sent as it is written: one JSON object per line.
     {"delta": "..."} pieces of text, then {"done": {...ChatResponse...}} (or {"error": "..."})."""
     history = [m.model_dump() for m in req.history]
@@ -130,8 +141,11 @@ def chat_stream(req: ChatRequest, db: Session = Depends(get_db), _: str | None =
 @app.post("/api/documents", response_model=DocumentOut, dependencies=[Depends(require_admin)])
 async def upload_document(file: UploadFile = File(...), category: str = Form("general"),
                           db: Session = Depends(get_db)):
+    content = await file.read(settings.max_upload_mb * 1024 * 1024 + 1)
+    if len(content) > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(413, f"Fichier trop gros (maximum {settings.max_upload_mb} Mo)")
     try:
-        doc = rag.ingest(db, file.filename or "document", await file.read(), category)
+        doc = rag.ingest(db, file.filename or "document", content, category)
     except ValueError as e:
         raise HTTPException(400, str(e))
     return DocumentOut(id=doc.id, filename=doc.filename, category=doc.category,
@@ -158,10 +172,10 @@ def delete_document(doc_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/documents/{doc_id}/open")
-def open_document(doc_id: int, x_admin_token: str = Header(default=""), authorization: str = Header(default=""),
-                  db: Session = Depends(get_db)):
+def open_document(doc_id: int, request: Request, x_admin_token: str = Header(default=""),
+                  authorization: str = Header(default=""), db: Session = Depends(get_db)):
     """The original file if we still have it, else the stored text. For staff and signed-in students."""
-    if not secrets.compare_digest(x_admin_token.encode(), settings.admin_token.encode()):
+    if not security.admin_ok(request, x_admin_token):
         auth.require_student(authorization)
     doc = db.get(Document, doc_id)
     if not doc:
@@ -176,8 +190,9 @@ def open_document(doc_id: int, x_admin_token: str = Header(default=""), authoriz
 # ---------- tickets ----------
 
 @app.post("/api/tickets", response_model=TicketOut, status_code=201)
-def create_ticket(data: TicketCreate, background: BackgroundTasks, db: Session = Depends(get_db),
+def create_ticket(data: TicketCreate, background: BackgroundTasks, request: Request, db: Session = Depends(get_db),
                   student: str | None = Depends(require_student)):
+    security.check_rate(request, "ticket", 5, 600, who=student)  # 5 tickets per 10 minutes
     if student:  # replies go to the address the student proved they own
         data.student_email = student
     ticket = Ticket(**data.model_dump())
@@ -189,11 +204,13 @@ def create_ticket(data: TicketCreate, background: BackgroundTasks, db: Session =
 
 
 @app.get("/api/tickets/{ticket_id}", response_model=TicketOut)
-def get_ticket(ticket_id: int, email: str = "", x_admin_token: str = Header(default=""),
+def get_ticket(ticket_id: int, request: Request, email: str = "", x_admin_token: str = Header(default=""),
                db: Session = Depends(get_db)):
     """Students look up their ticket with id + email; staff use the admin token."""
+    is_admin = security.admin_ok(request, x_admin_token)
+    if not is_admin:
+        security.check_rate(request, "ticket-lookup", 30, 600)  # no guessing ids and emails
     ticket = db.get(Ticket, ticket_id)
-    is_admin = secrets.compare_digest(x_admin_token.encode(), settings.admin_token.encode())
     owns = ticket and ticket.student_email and email and ticket.student_email.lower() == email.lower()
     if not ticket or not (is_admin or owns):
         raise HTTPException(404, "Ticket introuvable")

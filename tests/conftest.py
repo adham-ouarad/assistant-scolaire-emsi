@@ -22,3 +22,11 @@ def fresh_keyword_index():
     hybrid._index = None
     yield
     hybrid._index = None
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    # rate-limit counters are kept in memory; every test starts with none
+    from app import security
+    security.reset()
+    yield

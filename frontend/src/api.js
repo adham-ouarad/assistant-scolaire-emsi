@@ -57,7 +57,7 @@ async function chatStream(question, history, onEvent) {
 
 export const api = {
   authConfig: () => request('/api/auth/config'),
-  requestCode: email => request('/api/auth/request', { method: 'POST', json: { email } }),
+  requestCode: (email, invite = '') => request('/api/auth/request', { method: 'POST', json: { email, invite } }),
   verifyCode: (email, code) => request('/api/auth/verify', { method: 'POST', json: { email, code } }),
   me: () => request('/api/auth/me'),
   setStudent: (t, email) => { localStorage.setItem('studentToken', t); localStorage.setItem('studentEmail', email) },
@@ -82,6 +82,10 @@ export const api = {
   orientation: () => request('/api/orientation'),
   orient: (student_name, answers) => request('/api/orientation', { method: 'POST', json: { student_name, answers } }),
   testResults: () => request('/api/admin/assessments', { admin: true }),
+  accessList: () => request('/api/admin/access', { admin: true }),
+  accessAdd: emails => request('/api/admin/access', { method: 'POST', admin: true, json: { emails } }),
+  accessRemove: email => request(`/api/admin/access/${encodeURIComponent(email)}`, { method: 'DELETE', admin: true }),
+  accessSetCode: code => request('/api/admin/access/code', { method: 'PUT', admin: true, json: { code } }),
   watchStatus: () => request('/api/admin/watch', { admin: true }),
   watchSet: body => request('/api/admin/watch', { method: 'PUT', admin: true, json: body }),
   importStart: body => request('/api/admin/import', { method: 'POST', admin: true, json: body }),

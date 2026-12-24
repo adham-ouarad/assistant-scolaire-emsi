@@ -19,11 +19,11 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from . import notifications
+from . import access, notifications, security
 from .config import settings
 from .db import LoginCode, get_db
 
@@ -93,11 +93,14 @@ def require_student(authorization: str = Header(default="")) -> str | None:
     email = read_token(authorization.removeprefix("Bearer ").strip()) if authorization else None
     if not email:
         raise HTTPException(401, "Connectez-vous avec votre email pour utiliser l'assistant")
+    if not access.still_allowed(email):  # removed from Admin → Accès after signing in
+        raise HTTPException(401, "Votre accès a été retiré. Contactez l'administrateur.")
     return email
 
 
 class CodeRequest(BaseModel):
     email: str = Field(max_length=254)
+    invite: str = Field(default="", max_length=64)
 
 
 class CodeVerify(BaseModel):
@@ -109,14 +112,16 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 @router.get("/config")
-def config():
-    return {"require_login": settings.require_login,
+def config(db: Session = Depends(get_db)):
+    return {"require_login": settings.require_login, "invite_required": bool(access.invite_code(db)),
             "domains": [d.strip().lstrip("@") for d in settings.allowed_email_domains.split(",") if d.strip()]}
 
 
 @router.post("/request")
-def request_code(body: CodeRequest, db: Session = Depends(get_db)):
+def request_code(body: CodeRequest, request: Request, db: Session = Depends(get_db)):
+    security.check_rate(request, "code-request", 10, 600)  # one address cannot ask codes for many emails
     email = normalize_email(body.email)
+    access.check_sign_in(db, email, body.invite)
     now = _now()
     recent = db.query(LoginCode).filter(LoginCode.email == email, LoginCode.created_at >= now - timedelta(hours=1)).all()
     if recent:
@@ -145,7 +150,8 @@ def request_code(body: CodeRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/verify")
-def verify_code(body: CodeVerify, db: Session = Depends(get_db)):
+def verify_code(body: CodeVerify, request: Request, db: Session = Depends(get_db)):
+    security.check_rate(request, "code-verify", 20, 600)
     email = normalize_email(body.email)
     code = re.sub(r"\D", "", body.code)
     row = (db.query(LoginCode).filter(LoginCode.email == email, LoginCode.used.is_(False))

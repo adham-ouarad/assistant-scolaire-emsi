@@ -115,6 +115,20 @@ class LoginCode(Base):
     used: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class AllowedEmail(Base):
+    """An address allowed to sign in (Admin → Accès). An empty table means anyone may sign in."""
+    __tablename__ = "allowed_emails"
+    email: Mapped[str] = mapped_column(String(254), primary_key=True)
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AppSetting(Base):
+    """Small settings changed from the admin page (e.g. the invitation code)."""
+    __tablename__ = "app_settings"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, default="")
+
+
 class Event(Base):
     """Light usage log for the other features: kind = quiz | orientation, label = module or option."""
     __tablename__ = "events"

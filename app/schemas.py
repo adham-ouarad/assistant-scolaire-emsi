@@ -9,12 +9,12 @@ Priority = Literal["low", "normal", "high"]
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str
+    content: str = Field(max_length=8000)
 
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
-    history: list[ChatMessage] = []
+    history: list[ChatMessage] = Field(default=[], max_length=40)
 
 
 class Source(BaseModel):
@@ -49,10 +49,10 @@ class DocumentOut(BaseModel):
 
 class TicketCreate(BaseModel):
     student_name: str = Field(min_length=1, max_length=128)
-    student_email: str | None = None
+    student_email: str | None = Field(default=None, max_length=254)
     subject: str = Field(min_length=1, max_length=255)
-    question: str = Field(min_length=1)
-    ai_answer: str | None = None
+    question: str = Field(min_length=1, max_length=5000)
+    ai_answer: str | None = Field(default=None, max_length=10000)
     category: str = "general"
     priority: Priority = "normal"
 

@@ -11,10 +11,11 @@ const FEATURES = [
   [Compass, 'Orientation', 'Trouvez l’option de 3ème année qui vous correspond.'],
 ]
 
-export default function Login({ onSignedIn, domains = [] }) {
+export default function Login({ onSignedIn, domains = [], inviteRequired = false }) {
   const [step, setStep] = useState('email')
   const [email, setEmail] = useState(localStorage.lastEmail || '')
   const [code, setCode] = useState('')
+  const [invite, setInvite] = useState('')
   const [devCode, setDevCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -32,7 +33,7 @@ export default function Login({ onSignedIn, domains = [] }) {
     e?.preventDefault()
     setError(''); setBusy(true)
     try {
-      const r = await api.requestCode(email)
+      const r = await api.requestCode(email, invite)
       localStorage.lastEmail = email.trim()
       setDevCode(r.dev_code || '')
       setStep('code'); setCode(''); setWait(60)
@@ -97,8 +98,16 @@ export default function Login({ onSignedIn, domains = [] }) {
                   placeholder={domains[0] ? `prenom.nom@${domains[0]}` : 'prenom.nom@exemple.ma'} />
                 {domains.length > 0 && <p className="mt-1 text-xs text-slate-500">Adresse de l’école uniquement ({domains.map(d => '@' + d).join(', ')}).</p>}
               </div>
+              {inviteRequired && (
+                <div>
+                  <Label>Code d’invitation</Label>
+                  <Input required autoComplete="off" value={invite} onChange={e => setInvite(e.target.value)}
+                    placeholder="Reçu avec le lien" />
+                  <p className="mt-1 text-xs text-slate-500">Donné par la personne qui vous a invité.</p>
+                </div>
+              )}
               {error && <p className="text-sm text-red-600">{error}</p>}
-              <Button className="w-full justify-center" disabled={busy || wait > 0 || !email}>
+              <Button className="w-full justify-center" disabled={busy || wait > 0 || !email || (inviteRequired && !invite)}>
                 {busy ? <Spinner /> : <Mail size={16} />} {wait > 0 ? `Réessayer dans ${wait} s` : 'Recevoir mon code'}
               </Button>
             </form>

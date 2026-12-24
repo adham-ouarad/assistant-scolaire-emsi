@@ -121,7 +121,7 @@ export default function App() {
   if (!auth) return <div className="grid min-h-screen place-items-center"><Spinner size={24} /></div>
   // the admin page has its own token; everything else needs a signed-in student
   if (auth.require_login && !student && pathname !== '/admin') {
-    return <Login domains={auth.domains} onSignedIn={setStudent} />
+    return <Login domains={auth.domains} inviteRequired={auth.invite_required} onSignedIn={setStudent} />
   }
   const signOut = () => { api.signOut(); sessionStorage.removeItem('chat'); setStudent(null) }
   const isChat = pathname === '/'
