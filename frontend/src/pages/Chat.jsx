@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import {
   ArrowUp, BookOpen, Check, Clock, Copy, ExternalLink, FileText, GraduationCap, LifeBuoy,
-  ShieldAlert, ShieldCheck, SquarePen, Sigma,
+  ShieldAlert, ShieldCheck, SquarePen, Sigma, ThumbsDown, ThumbsUp,
 } from 'lucide-react'
 import { api } from '../api'
 import { Spinner } from '../components/ui'
@@ -64,7 +64,47 @@ function CopyButton({ text }) {
   )
 }
 
-function Message({ m, onTicket }) {
+// 👍 / 👎 under an answer; a 👎 can say what was wrong. Shown in Admin → À améliorer.
+function Feedback({ m, onRate }) {
+  const [asking, setAsking] = useState(false)
+  const [comment, setComment] = useState('')
+  const [sent, setSent] = useState(false)
+  const [error, setError] = useState('')
+  if (!m.logId) return null
+  async function send(rating, text = '') {
+    setError('')
+    try {
+      await api.feedback(m.logId, m.feedbackKey, rating, text)
+      onRate(rating)
+      if (rating === -1 && !text) setAsking(true)
+      if (text) { setAsking(false); setSent(true) }
+    } catch (e) { setError(e.message) }
+  }
+  const btn = active => `inline-flex items-center rounded-md p-1.5 transition ${active
+    ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-100'
+    : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'}`
+  return (
+    <>
+      <button type="button" title="Bonne réponse" aria-label="Bonne réponse" aria-pressed={m.rating === 1}
+        onClick={() => send(1)} className={btn(m.rating === 1)}><ThumbsUp size={14} /></button>
+      <button type="button" title="Mauvaise réponse" aria-label="Mauvaise réponse" aria-pressed={m.rating === -1}
+        onClick={() => send(-1)} className={btn(m.rating === -1)}><ThumbsDown size={14} /></button>
+      {sent && <span className="text-xs text-slate-500">Merci, c’est noté.</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
+      {asking && (
+        <form onSubmit={e => { e.preventDefault(); send(-1, comment) }} className="mt-2 flex w-full gap-2">
+          <input autoFocus maxLength={500} value={comment} onChange={e => setComment(e.target.value)}
+            placeholder="Qu’est-ce qui n’allait pas ? (facultatif)"
+            className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-brand-400 dark:border-slate-700 dark:bg-slate-900" />
+          <button className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700" disabled={!comment.trim()}>Envoyer</button>
+          <button type="button" onClick={() => setAsking(false)} className="rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Passer</button>
+        </form>
+      )}
+    </>
+  )
+}
+
+function Message({ m, onTicket, onRate }) {
   if (m.role === 'user') {
     return (
       <div className="animate-pop flex justify-end">
@@ -117,6 +157,7 @@ function Message({ m, onTicket }) {
         {!m.pending && (m.content || m.suggestTicket) && (
           <div className="mt-3 flex flex-wrap items-center gap-1">
             {m.content && !m.error && <CopyButton text={m.content} />}
+            {!m.error && <Feedback m={m} onRate={onRate} />}
             {m.suggestTicket && (
               <button type="button" onClick={onTicket}
                 className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-brand-900/20">
@@ -184,7 +225,7 @@ export default function Chat({ student }) {
       })
       setMessages(ms => [...ms.slice(0, -1), {
         role: 'assistant', content: r.answer, sources: r.sources, suggestTicket: r.suggest_ticket, question: q,
-        verified: r.verified, unsupported: r.unsupported,
+        verified: r.verified, unsupported: r.unsupported, logId: r.log_id, feedbackKey: r.feedback_key,
       }])
     } catch (e) {
       setMessages(ms => [...ms.slice(0, -1), {
@@ -249,7 +290,8 @@ export default function Chat({ student }) {
           <div className="flex-1 overflow-y-auto">
             <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6">
               {messages.map((m, i) => (
-                <Message key={i} m={m} onTicket={() => setTicketFor({ question: m.question, aiAnswer: m.error ? null : m.content })} />
+                <Message key={i} m={m} onTicket={() => setTicketFor({ question: m.question, aiAnswer: m.error ? null : m.content })}
+                  onRate={rating => setMessages(ms => ms.map((x, j) => (j === i ? { ...x, rating } : x)))} />
               ))}
               <div ref={bottom} />
             </div>

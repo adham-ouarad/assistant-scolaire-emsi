@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import (access, assessment, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag,
+from . import (access, assessment, feedback, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag,
                security)
 from .auth import require_student
 from .watcher import router as watch_router, watcher
@@ -76,6 +76,8 @@ app.include_router(assessment.router, dependencies=[Depends(require_student)])
 app.include_router(orientation.router, dependencies=[Depends(require_student)])
 app.include_router(quiz.router, dependencies=[Depends(quiz_limit)])
 app.include_router(access.make_router(require_admin))
+app.include_router(feedback.student_router)
+app.include_router(feedback.admin_router(require_admin))
 
 
 app.include_router(insights.router(require_admin))
@@ -95,8 +97,8 @@ def chat(req: ChatRequest, request: Request, db: Session = Depends(get_db), stud
     security.check_rate(request, "chat", settings.chat_per_minute, who=student)
     history = [m.model_dump() for m in req.history]
     result = rag.answer(db, req.question, history)
-    insights.log_chat(db, req.question, rag.detect_language(req.question), result)
-    return result
+    log_id = insights.log_chat(db, req.question, rag.detect_language(req.question), result)
+    return {**result, "log_id": log_id, "feedback_key": feedback.feedback_key(log_id)}
 
 
 @app.post("/api/chat/stream")
@@ -129,10 +131,12 @@ def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(get_db
                         piece, held = held, None
                     yield json.dumps({"delta": piece}) + "\n"
                 result = rag.finish(db, prep, reply)
-            insights.log_chat(db, req.question, lang, result)
-            yield json.dumps({"done": ChatResponse(**result).model_dump()}) + "\n"
+            log_id = insights.log_chat(db, req.question, lang, result)
+            done = ChatResponse(**result, log_id=log_id, feedback_key=feedback.feedback_key(log_id))
+            yield json.dumps({"done": done.model_dump()}) + "\n"
         except OllamaError as e:
-            yield json.dumps({"error": str(e)}) + "\n"
+            logging.getLogger(__name__).warning("Ollama: %s", e)
+            yield json.dumps({"error": "L'assistant est momentanément indisponible. Réessayez dans un instant."}) + "\n"
 
     return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache"})
 

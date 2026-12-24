@@ -101,6 +101,10 @@ class ChatLog(Base):
     top_category: Mapped[str | None] = mapped_column(String(64), nullable=True)
     top_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)            # to review a 👎 answer
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)         # 1 = 👍, -1 = 👎 (app/feedback.py)
+    comment: Mapped[str | None] = mapped_column(String(500), nullable=True)    # what was wrong, from the student
+    reviewed: Mapped[bool | None] = mapped_column(Boolean, default=False)      # handled in Admin → À améliorer
 
 
 class LoginCode(Base):

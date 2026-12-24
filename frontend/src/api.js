@@ -70,6 +70,10 @@ export const api = {
 
   chat: (question, history) => request('/api/chat', { method: 'POST', json: { question, history } }),
   chatStream,
+  feedback: (log_id, key, rating, comment = '') => request('/api/chat/feedback', { method: 'POST', json: { log_id, key, rating, comment } }),
+  review: (days, show) => request(`/api/admin/review?days=${days}&show=${show}`, { admin: true }),
+  reviewDone: ids => request('/api/admin/review/done', { method: 'POST', admin: true, json: { ids } }),
+  reviewReopen: ids => request('/api/admin/review/reopen', { method: 'POST', admin: true, json: { ids } }),
   createTicket: t => request('/api/tickets', { method: 'POST', json: t }),
   lookupTicket: (id, email) => request(`/api/tickets/${id}?email=${encodeURIComponent(email)}`),
 

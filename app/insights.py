@@ -10,16 +10,18 @@ from sqlalchemy.orm import Session
 from .db import Assessment, ChatLog, Document, Event, Ticket, get_db, now
 
 
-def log_chat(db: Session, question: str, language: str, result: dict) -> None:
+def log_chat(db: Session, question: str, language: str, result: dict) -> int:
     src = (result.get("sources") or [None])[0]
     category = None
     if src:
         doc = db.query(Document).filter(Document.filename == src["document"]).first()
         category = doc.category if doc else None
-    db.add(ChatLog(question=question.strip()[:1000], language=language, confident=bool(result.get("confident")),
-                   top_document=src["document"] if src else None, top_category=category,
-                   top_score=src["score"] if src else None))
+    log = ChatLog(question=question.strip()[:1000], language=language, confident=bool(result.get("confident")),
+                  top_document=src["document"] if src else None, top_category=category,
+                  top_score=src["score"] if src else None, answer=(result.get("answer") or "")[:4000], reviewed=False)
+    db.add(log)
     db.commit()
+    return log.id
 
 
 def log_event(db: Session, kind: str, label: str) -> None:

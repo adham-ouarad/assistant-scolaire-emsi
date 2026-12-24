@@ -34,6 +34,8 @@ class ChatResponse(BaseModel):
     suggest_ticket: bool
     verified: str | None = None          # ok | partial | reject (app/verify.py), None if not checked
     unsupported: list[str] = []          # answer sentences not found in the documents
+    log_id: int | None = None            # for the 👍 / 👎 buttons (app/feedback.py)
+    feedback_key: str | None = None
 
 
 class DocumentOut(BaseModel):
