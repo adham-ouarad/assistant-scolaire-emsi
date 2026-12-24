@@ -343,10 +343,10 @@ export default function Admin() {
         <Stat icon={FileText} label={`Documents · ${stats?.chunks ?? 0} passages`} value={stats?.documents} tone="bg-brand-50 text-brand-600 dark:bg-brand-700/30 dark:text-brand-100" />
       </div>
 
-      <div className="flex gap-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200 dark:border-slate-800">
         {[['tickets', 'Tickets'], ['review', 'À améliorer'], ['stats', 'Statistiques'], ['documents', 'Documents'], ['import', 'Import'], ['access', 'Accès'], ['backups', 'Sauvegardes'], ['tests', `Tests de niveau${stats?.assessments ? ` (${stats.assessments})` : ''}`]].map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 pb-3 text-sm font-medium transition ${
+            className={`-mb-px whitespace-nowrap border-b-2 pb-3 pt-2 text-sm font-medium transition ${
               tab === k ? 'border-brand-600 text-brand-600 dark:text-brand-100' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
             {label}
           </button>
