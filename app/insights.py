@@ -16,7 +16,9 @@ def log_chat(db: Session, question: str, language: str, result: dict) -> int:
     if src:
         doc = db.query(Document).filter(Document.filename == src["document"]).first()
         category = doc.category if doc else None
-    log = ChatLog(question=question.strip()[:1000], language=language, confident=bool(result.get("confident")),
+    # an unclear one-word message is not a missing document: it stays out of Admin → À améliorer
+    log = ChatLog(question=question.strip()[:1000], language=language,
+                  confident=bool(result.get("confident") or result.get("unclear")),
                   top_document=src["document"] if src else None, top_category=category,
                   top_score=src["score"] if src else None, answer=(result.get("answer") or "")[:4000], reviewed=False)
     db.add(log)

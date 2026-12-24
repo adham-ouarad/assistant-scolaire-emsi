@@ -226,11 +226,15 @@ MESSAGES = {
                 "Voulez-vous créer un ticket pour qu'un membre de l'administration vous réponde ?",
         "unsure": "Les documents disponibles ne permettent pas de répondre avec certitude. "
                   "Je vous propose de créer un ticket.",
+        "unclear": "Je n'ai pas compris. Pouvez-vous écrire votre question en entier ? "
+                   "Par exemple : « Explique le polymorphisme en Java » ou « Donne-moi le cours de probabilités ».",
     },
     "darija": {
         "none": "Ma-l9itch had l-ma3louma f les documents dyal l-école. "
                 "Bghiti tcréé ticket bach chi wa7ed men l-administration yjawbek ?",
         "unsure": "Les documents li 3ndi ma-kafyinch bach njawbek b ti9a. Ila bghiti, créé ticket.",
+        "unclear": "Ma-fhmtch mzyan. Kteb so2al dyalek kamel, b7al : « chre7 liya polymorphisme f Java » "
+                   "wla « 3tini cours dyal proba ».",
     },
 }
 MESSAGES["arabe"] = MESSAGES["francais"]
@@ -266,6 +270,9 @@ def prepare(db: Session, question: str, history: list[dict] | None = None) -> di
         for c, s in good
     ]
     if not good:
+        if len(_plain(question).split()) <= 1:  # one unknown word ("Adadm"): ask to rephrase, no ticket
+            return {"result": {"answer": MESSAGES[lang]["unclear"], "sources": [], "confident": False,
+                               "suggest_ticket": False, "unclear": True}}
         return {"result": {"answer": MESSAGES[lang]["none"], "sources": [], "confident": False, "suggest_ticket": True}}
 
     context = "\n\n".join(f"[{c.document.filename}" + (f" · {c.document.doc_type}" if c.document.doc_type else "")
@@ -314,16 +321,23 @@ def _plain(text: str) -> str:
     return " " + "".join(c if c.isalnum() else " " for c in t if not unicodedata.combining(c)) + " "
 
 
-_DOC_WORDS = (" le cours ", " les cours ", " cours de ", " cours dyal ", " doc ", " docs ", " document", " pdf", " fichier", " support", " polycop", " cours complet", " td ", " tp ",
+_DOC_WORDS = (" le cours ", " les cours ", " cours de ", " cours dyal ", " cours ", " doc ", " docs ", " document", " pdf", " fichier", " support", " polycop", " cours complet", " td ", " tp ",
               " examen", " exam ", " controle", " correction")
 _DOC_ASK = (" donne", " envoie", " envoi", " eatini", " 3tini", " atini", " a3tini", " bghit", " bghet", " baghi",
             " fin ", " fen ", " ou est", " ou trouver", " lien", " telecharg", " ouvrir", " affiche",
             " je veux", " je cherche", " cherche", " jib", " sift", " seft")
 
 
+# "Analyse chno edna": what do we have on a subject?
+_INVENTORY = (" chno edna", " chno 3ndna", " chno andna", " ach edna", " ach 3ndna", " chno kayn f", " ach kayn f",
+              " qu est ce qu on a", " qu avez vous", " quels documents", " quels cours", " liste des cours")
+
+
 def wants_document(question: str) -> bool:
     """The student asks for a file ("donne-moi le cours de proba", "eatini doc dyal proba"), not for an explanation."""
     t = _plain(question)
+    if len(t.split()) <= 8 and any(w in t for w in _INVENTORY):
+        return True
     return any(w in t for w in _DOC_WORDS) and any(w in t for w in _DOC_ASK)
 
 
@@ -331,7 +345,8 @@ def find_documents(db: Session, query: str, limit: int = 5) -> list[Document]:
     """Documents matching a request: names and modules first, then the passages' documents."""
     from .db import Document as Doc
     stop = TASK_WORDS | DARIJA_WORDS | {"doc", "docs", "document", "documents", "pdf", "fichier", "cours", "moi",
-                                        "donne", "envoie", "les", "des", "une", "dyal", "the", "veux", "cherche"}
+                                        "donne", "envoie", "les", "des", "une", "dyal", "the", "veux", "cherche",
+                                        "edna", "3ndna", "andna", "quels", "liste", "avez", "vous"}
     words = [w for w in _plain(query).split() if len(w) >= 3 and w not in stop]
     scored = []
     for d in db.query(Doc).all():
@@ -339,8 +354,9 @@ def find_documents(db: Session, query: str, limit: int = 5) -> list[Document]:
         hit = sum(1 for w in words if f" {w} " in name or f" {w}s " in name)  # whole words: "java" is not "javascript"
         if hit:
             scored.append((hit, d))
-    docs = [d for _, d in sorted(scored, key=lambda x: -x[0])]
-    if len(docs) < limit:
+    best = max((h for h, _ in scored), default=0)
+    docs = [d for h, d in sorted(scored, key=lambda x: -x[0]) if h == best]  # the documents named best, only
+    if not docs:  # no name matches: the documents whose passages match
         try:
             for c, s in retrieve(db, query, k=8)["hits"]:
                 if s >= 0.55 and c.document not in docs:
@@ -379,6 +395,8 @@ HELP = {
 HELP["arabe"] = HELP["francais"]
 
 _GREETING = (" bonjour ", " bonsoir ", " salut ", " salam ", " slm ", " hello ", " hi ", " coucou ", " cc ", " ahlan ",
+             " hey ", " hay ", " hii ", " yo ", " salamo ", " sbah lkhir ", " msa lkhir ", " labas ", " lbas ",
+             " ca va ", " cv ", " kidayr ", " kidayra ", " ahla ",
              " merci ", " chokran ", " choukran ", " shukran ")
 _META = (" tu peux faire quoi", " tu fais quoi", " que peux tu", " qu est ce que tu peux", " tu sers a quoi",
          " qui es tu", " t es qui", " comment tu marches", " help ", " chno t9der", " ach t9der", " chno kadir",
