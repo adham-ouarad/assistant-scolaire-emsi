@@ -11,6 +11,7 @@ import Insights from '../components/Insights'
 import FolderImport from '../components/FolderImport'
 import AccessPanel from '../components/AccessPanel'
 import ReviewPanel from '../components/ReviewPanel'
+import BackupPanel from '../components/BackupPanel'
 
 // ---------- login ----------
 
@@ -343,7 +344,7 @@ export default function Admin() {
       </div>
 
       <div className="flex gap-6 border-b border-slate-200 dark:border-slate-800">
-        {[['tickets', 'Tickets'], ['review', 'À améliorer'], ['stats', 'Statistiques'], ['documents', 'Documents'], ['import', 'Import'], ['access', 'Accès'], ['tests', `Tests de niveau${stats?.assessments ? ` (${stats.assessments})` : ''}`]].map(([k, label]) => (
+        {[['tickets', 'Tickets'], ['review', 'À améliorer'], ['stats', 'Statistiques'], ['documents', 'Documents'], ['import', 'Import'], ['access', 'Accès'], ['backups', 'Sauvegardes'], ['tests', `Tests de niveau${stats?.assessments ? ` (${stats.assessments})` : ''}`]].map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
             className={`-mb-px border-b-2 pb-3 text-sm font-medium transition ${
               tab === k ? 'border-brand-600 text-brand-600 dark:text-brand-100' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
@@ -359,6 +360,7 @@ export default function Admin() {
       {tab === 'import' && <FolderImport reloadStats={loadStats} />}
       {tab === 'access' && <AccessPanel />}
       {tab === 'review' && <ReviewPanel />}
+      {tab === 'backups' && <BackupPanel />}
     </div>
   )
 }

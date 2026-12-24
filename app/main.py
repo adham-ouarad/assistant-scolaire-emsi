@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from . import (access, assessment, feedback, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag,
+from . import (access, assessment, backup, feedback, auth, files, hybrid, importer, insights, notifications, ollama_client, orientation, quiz, rag,
                security)
 from .auth import require_student
 from .watcher import router as watch_router, watcher
@@ -39,8 +39,10 @@ async def lifespan(_: FastAPI):
     if settings.warm_up:
         threading.Thread(target=_warm_up, daemon=True).start()
     watcher.start()  # idle until enabled in Admin → Import
+    backup.scheduler.start()  # one backup a day (data/backups)
     yield
     watcher.stop()
+    backup.scheduler.stop()
 
 
 docs = {} if settings.api_docs else {"docs_url": None, "redoc_url": None, "openapi_url": None}
@@ -77,6 +79,7 @@ app.include_router(orientation.router, dependencies=[Depends(require_student)])
 app.include_router(quiz.router, dependencies=[Depends(quiz_limit)])
 app.include_router(access.make_router(require_admin))
 app.include_router(feedback.student_router)
+app.include_router(backup.make_router(require_admin))
 app.include_router(feedback.admin_router(require_admin))
 
 

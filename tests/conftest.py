@@ -11,6 +11,7 @@ os.environ["SMTP_HOST"] = ""
 # the older tests call the student API without signing in; tests/test_auth.py turns login on itself
 os.environ.setdefault("REQUIRE_LOGIN", "false")
 os.environ.setdefault("WARM_UP", "false")  # no model loading in the background during tests
+os.environ.setdefault("BACKUP_ENABLED", "false")  # no daily backup thread during tests
 
 import pytest
 

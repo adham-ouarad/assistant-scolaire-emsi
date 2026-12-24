@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     chat_per_minute: int = 12     # questions per student (or address) per minute
     quiz_per_minute: int = 6      # quiz requests per student per minute (the quiz model is slow)
     max_upload_mb: int = 50
+
+    # --- daily backup (app/backup.py) ---
+    backup_enabled: bool = True
+    backup_keep_days: int = 14
+    backup_dir: str = ""          # empty: data/backups. Another disk or a synced folder is safer.
     verify_answers: bool = True  # check each answer sentence against the passages (app/verify.py)
     search_mode: str = "hybrid"  # embeddings + keywords (BM25); "semantic" = embeddings only (old)
     min_score: float = 0.45  # below this similarity, the assistant proposes a ticket
