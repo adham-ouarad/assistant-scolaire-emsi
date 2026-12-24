@@ -78,3 +78,44 @@ def test_invitation_code_and_email_list(client, monkeypatch):
         assert client.get("/api/admin/access").status_code == 401
     finally:
         _clear_access()
+
+
+def test_sign_everyone_out(client, monkeypatch):
+    import time
+    from app import access, auth
+    monkeypatch.setattr(settings, "require_login", True)
+    token = auth.make_token("x@ecole.ma")
+    h = {"Authorization": f"Bearer {token}"}
+    try:
+        assert client.get("/api/auth/me", headers=h).status_code == 200
+        assert client.post("/api/admin/access/logout-all", headers={"X-Admin-Token": settings.admin_token}).status_code == 200
+        assert client.get("/api/auth/me", headers=h).status_code == 401
+        time.sleep(1.1)
+        assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {auth.make_token('x@ecole.ma')}"}).status_code == 200
+    finally:
+        _clear_access(); access._since[:] = [0.0, 0]
+
+
+def test_risky_files_are_never_run_by_the_browser():
+    from pathlib import Path
+    from app import files
+    assert files.media_type(Path("a.pdf")) == "application/pdf"
+    for name in ("x.html", "x.svg", "x.md", "x.js"):
+        assert "html" not in files.media_type(Path(name)) and "svg" not in files.media_type(Path(name))
+
+
+def test_big_bodies_and_api_cache(client):
+    r = client.post("/api/chat", content=b"{" + b" " * (2 * 1024 * 1024) + b"}", headers={"Content-Type": "application/json"})
+    assert r.status_code == 413
+    assert client.get("/api/health").headers["cache-control"] == "no-store"
+
+
+def test_level_test_belongs_to_its_student(client, monkeypatch):
+    from app import auth
+    monkeypatch.setattr(settings, "require_login", True)
+    me = {"Authorization": f"Bearer {auth.make_token('moi@ecole.ma')}"}
+    other = {"Authorization": f"Bearer {auth.make_token('autre@ecole.ma')}"}
+    subject = client.get("/api/assessments/subjects", headers=me).json()[0]["id"]
+    a = client.post("/api/assessments", headers=me, json={"student_name": "Moi", "subject": subject}).json()
+    assert client.get(f"/api/assessments/{a['id']}", headers=other).status_code == 404
+    assert client.get(f"/api/assessments/{a['id']}", headers=me).status_code == 200

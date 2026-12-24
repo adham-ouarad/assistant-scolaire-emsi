@@ -77,16 +77,29 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
+UPLOAD_PATHS = ("/api/documents", "/api/admin/import")  # the only routes that take files
+MAX_BODY = 1024 * 1024  # 1 MB is far more than any question, ticket or quiz request
+
+
 class SecurityHeaders(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        from fastapi.responses import JSONResponse
+        size = request.headers.get("content-length", "")
+        limit = (settings.max_upload_mb + 1) * 1024 * 1024 if request.url.path.startswith(UPLOAD_PATHS) else MAX_BODY
+        if size.isdigit() and int(size) > limit:
+            return JSONResponse({"detail": "Requête trop volumineuse"}, status_code=413)
         response = await call_next(request)
         h = response.headers
         h.setdefault("X-Content-Type-Options", "nosniff")
         h.setdefault("X-Frame-Options", "DENY")
         h.setdefault("Referrer-Policy", "no-referrer")
-        h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-        if response.headers.get("content-type", "").startswith("text/html"):
+        h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+        h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        h.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+        if not response.headers.get("content-type", "").startswith("application/pdf"):  # the PDF viewer needs none
             h.setdefault("Content-Security-Policy", CSP)
+        if request.url.path.startswith("/api/"):  # answers, tickets, tokens: never kept in a shared cache
+            h.setdefault("Cache-Control", "no-store")
         if request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https":
             h.setdefault("Strict-Transport-Security", "max-age=31536000")
         return response

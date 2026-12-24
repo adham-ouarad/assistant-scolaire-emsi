@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 from .db import AllowedEmail, AppSetting, SessionLocal, get_db
 
 INVITE_KEY = "invite_code"
+SINCE_KEY = "sessions_since"  # sessions opened before this time (unix seconds) are no longer valid
+_since: list = [0.0, 0]       # [checked at, value]
 _cache: dict[str, tuple[float, bool]] = {}  # email -> (time, allowed): spares a query on every request
 CACHE_SECONDS = 20
 
@@ -42,6 +44,15 @@ def still_allowed(email: str) -> bool:
         ok = email_allowed(db, email)
     _cache[email] = (now, ok)
     return ok
+
+
+def sessions_since() -> int:
+    now = time.monotonic()
+    if now - _since[0] > CACHE_SECONDS:
+        with SessionLocal() as db:
+            row = db.get(AppSetting, SINCE_KEY)
+        _since[:] = [now, int(row.value) if row and row.value.isdigit() else 0]
+    return _since[1]
 
 
 def check_sign_in(db: Session, email: str, invite: str) -> None:
@@ -108,5 +119,18 @@ def make_router(require_admin) -> APIRouter:
             db.delete(row)
         db.commit()
         return {"invite_code": code}
+
+    @r.post("/logout-all")
+    def logout_all(db: Session = Depends(get_db)):
+        """Every student must sign in again (e.g. after a link or the invitation code leaked)."""
+        value = str(int(time.time()) + 1)
+        row = db.get(AppSetting, SINCE_KEY)
+        if row:
+            row.value = value
+        else:
+            db.add(AppSetting(key=SINCE_KEY, value=value))
+        db.commit()
+        _since[:] = [0.0, 0]
+        return {"ok": True}
 
     return r

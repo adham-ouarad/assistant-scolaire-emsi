@@ -17,7 +17,7 @@ switch ($cmd) {
         Push-Location frontend
         try { npm install; if ($LASTEXITCODE) { throw 'npm install a échoué' }; npm run build } finally { Pop-Location }
     }
-    'backend' { python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 }  # 0.0.0.0: reachable from other PCs (Wi-Fi, Tailscale)
+    'backend' { python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --no-server-header }  # 0.0.0.0: reachable from other PCs (Wi-Fi, Tailscale)
     'frontend' { Push-Location frontend; try { npm run dev } finally { Pop-Location } }
     'test' { python -m pytest -q }
     'mail-test' {

@@ -60,7 +60,8 @@ def quiz_limit(request: Request, student: str | None = Depends(require_student))
 @app.exception_handler(OllamaError)
 def _ollama_down(_, exc: OllamaError):
     from fastapi.responses import JSONResponse
-    return JSONResponse(status_code=503, content={"detail": str(exc)})
+    logging.getLogger(__name__).warning("Ollama: %s", exc)  # details for the server log, not for visitors
+    return JSONResponse(status_code=503, content={"detail": "L'assistant est momentanément indisponible. Réessayez dans un instant."})
 
 
 @app.get("/api/health")
@@ -205,11 +206,14 @@ def create_ticket(data: TicketCreate, background: BackgroundTasks, request: Requ
 
 @app.get("/api/tickets/{ticket_id}", response_model=TicketOut)
 def get_ticket(ticket_id: int, request: Request, email: str = "", x_admin_token: str = Header(default=""),
-               db: Session = Depends(get_db)):
-    """Students look up their ticket with id + email; staff use the admin token."""
+               authorization: str = Header(default=""), db: Session = Depends(get_db)):
+    """Students see only their own tickets (the signed-in address); staff use the admin token."""
     is_admin = security.admin_ok(request, x_admin_token)
     if not is_admin:
         security.check_rate(request, "ticket-lookup", 30, 600)  # no guessing ids and emails
+        student = auth.require_student(authorization)
+        if student:  # signed in: the proven address counts, not the one typed
+            email = student
     ticket = db.get(Ticket, ticket_id)
     owns = ticket and ticket.student_email and email and ticket.student_email.lower() == email.lower()
     if not ticket or not (is_admin or owns):

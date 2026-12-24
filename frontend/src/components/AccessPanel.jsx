@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { KeyRound, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react'
+import { KeyRound, LogOut, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react'
 import { api } from '../api'
 import { Button, Card, Input, Label, Spinner, Textarea } from './ui'
 
@@ -70,6 +70,14 @@ export default function AccessPanel() {
             ))}
           </ul>
         )}
+      </Card>
+
+      <Card className="space-y-3">
+        <h3 className="flex items-center gap-2 font-semibold"><LogOut size={18} /> Déconnecter tout le monde</h3>
+        <p className="text-sm text-slate-500">Si le lien ou le code d’invitation a circulé, changez le code puis déconnectez tous les élèves : chacun devra se reconnecter. Les sessions durent sinon 7 jours.</p>
+        <Button variant="outline" disabled={busy} onClick={() => run(() => api.accessLogoutAll(), 'Tous les élèves ont été déconnectés.')}>
+          <LogOut size={16} /> Déconnecter toutes les sessions
+        </Button>
       </Card>
 
       {msg && <p className="text-sm text-emerald-600">{msg}</p>}

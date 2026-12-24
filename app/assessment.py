@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from . import ollama_client
+from .auth import require_student
 from .db import Assessment, get_db
 
 log = logging.getLogger("assessment")
@@ -175,11 +176,18 @@ def list_subjects():
             for s in bank().values()]
 
 
+def _mine(db: Session, assessment_id: str, student: str | None) -> Assessment:
+    a = db.get(Assessment, assessment_id)
+    if not a or (student and a.student_email and a.student_email.lower() != student):
+        raise HTTPException(404, "Test introuvable")
+    return a
+
+
 @router.post("", status_code=201)
-def start(req: StartRequest, db: Session = Depends(get_db)):
+def start(req: StartRequest, db: Session = Depends(get_db), student: str | None = Depends(require_student)):
     subject = get_subject(req.subject)
-    a = Assessment(id=secrets.token_hex(8), student_name=req.student_name.strip(),
-                   student_email=req.student_email or None, subject=subject["id"], difficulty=2, answers=[])
+    a = Assessment(id=secrets.token_hex(16), student_name=req.student_name.strip(),
+                   student_email=student or req.student_email or None, subject=subject["id"], difficulty=2, answers=[])
     q = pick_question(subject, [], a.difficulty)
     a.current_qid = q["id"]
     db.add(a)
@@ -188,10 +196,9 @@ def start(req: StartRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/{assessment_id}/answer")
-def answer(assessment_id: str, req: AnswerRequest, db: Session = Depends(get_db)):
-    a = db.get(Assessment, assessment_id)
-    if not a:
-        raise HTTPException(404, "Test introuvable")
+def answer(assessment_id: str, req: AnswerRequest, db: Session = Depends(get_db),
+           student: str | None = Depends(require_student)):
+    a = _mine(db, assessment_id, student)
     if a.status != "in_progress":
         raise HTTPException(409, "Ce test est déjà terminé")
     if req.question_id != a.current_qid:
@@ -225,10 +232,8 @@ def answer(assessment_id: str, req: AnswerRequest, db: Session = Depends(get_db)
 
 
 @router.get("/{assessment_id}")
-def get_result(assessment_id: str, db: Session = Depends(get_db)):
-    a = db.get(Assessment, assessment_id)
-    if not a:
-        raise HTTPException(404, "Test introuvable")
+def get_result(assessment_id: str, db: Session = Depends(get_db), student: str | None = Depends(require_student)):
+    a = _mine(db, assessment_id, student)
     return result_payload(a, get_subject(a.subject))
 
 

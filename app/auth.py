@@ -32,7 +32,7 @@ CODE_TTL = timedelta(minutes=10)
 MAX_ATTEMPTS = 5
 RESEND_AFTER = timedelta(seconds=60)
 MAX_CODES_PER_HOUR = 5
-SESSION_DAYS = 30
+SESSION_DAYS = 7
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
 
 
@@ -70,7 +70,8 @@ def _hash(email: str, code: str) -> str:
 
 
 def make_token(email: str, days: int = SESSION_DAYS) -> str:
-    body = base64.urlsafe_b64encode(json.dumps({"e": email, "x": int(time.time()) + days * 86400}).encode()).decode().rstrip("=")
+    now = int(time.time())
+    body = base64.urlsafe_b64encode(json.dumps({"e": email, "i": now, "x": now + days * 86400}).encode()).decode().rstrip("=")
     sig = hmac.new(_secret(), body.encode(), hashlib.sha256).hexdigest()[:32]
     return f"{body}.{sig}"
 
@@ -81,7 +82,9 @@ def read_token(token: str) -> str | None:
         if not hmac.compare_digest(sig, hmac.new(_secret(), body.encode(), hashlib.sha256).hexdigest()[:32]):
             return None
         data = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
-        return data["e"] if data["x"] > time.time() else None
+        if data["x"] <= time.time() or data.get("i", 0) < access.sessions_since():  # expired, or everyone signed out
+            return None
+        return data["e"]
     except Exception:  # noqa: BLE001 - any malformed token is just "not signed in"
         return None
 
@@ -123,6 +126,7 @@ def request_code(body: CodeRequest, request: Request, db: Session = Depends(get_
     email = normalize_email(body.email)
     access.check_sign_in(db, email, body.invite)
     now = _now()
+    db.query(LoginCode).filter(LoginCode.created_at < now - timedelta(days=1)).delete()  # old codes are useless
     recent = db.query(LoginCode).filter(LoginCode.email == email, LoginCode.created_at >= now - timedelta(hours=1)).all()
     if recent:
         last = max(_aware(c.created_at) for c in recent)

@@ -85,6 +85,7 @@ export const api = {
   accessList: () => request('/api/admin/access', { admin: true }),
   accessAdd: emails => request('/api/admin/access', { method: 'POST', admin: true, json: { emails } }),
   accessRemove: email => request(`/api/admin/access/${encodeURIComponent(email)}`, { method: 'DELETE', admin: true }),
+  accessLogoutAll: () => request('/api/admin/access/logout-all', { method: 'POST', admin: true }),
   accessSetCode: code => request('/api/admin/access/code', { method: 'PUT', admin: true, json: { code } }),
   watchStatus: () => request('/api/admin/watch', { admin: true }),
   watchSet: body => request('/api/admin/watch', { method: 'PUT', admin: true, json: body }),

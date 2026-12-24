@@ -46,8 +46,18 @@ def find(doc: Document) -> Path | None:
     return None
 
 
+SAFE_INLINE = {"application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"}
+
+
 def media_type(path: Path) -> str:
-    return mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    """PDFs and pictures open as they are; every other file is shown as plain text or downloaded,
+    so an .html or .svg file can never run a script on the assistant's address."""
+    kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    if kind in SAFE_INLINE:
+        return kind
+    if kind.startswith("text/") or path.suffix.lower() in {".md", ".txt", ".csv", ".html", ".htm", ".svg", ".xml", ".json"}:
+        return "text/plain; charset=utf-8"
+    return "application/octet-stream"
 
 
 def text_page(doc: Document) -> str:
