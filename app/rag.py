@@ -38,6 +38,7 @@ DARIJA_WORDS = {
     "kayna", "makaynch", "ma3ndich", "3ndi", "eandi", "3andi", "fhmni", "fhemni", "fahmni", "chr7", "chre7",
     "chra7", "chre7li", "goli", "gul", "guleya", "golia", "nta", "nti", "ana", "wakha", "wkha", "safi",
     "bzaf", "chwiya", "daba", "db", "mzyan", "kifma", "3afak", "afak", "tseft", "seft", "sift", "leya", "lia",
+    "chhal", "ch7al", "chehal", "bchhal", "bch7al", "kayt5elles", "kaytkhelles", "kaytkhalas", "nkhelles", "flous", "lflous", "l9raya",
 }
 # Words that say what to do with the topic, or carry an exercise's data, not what the topic is.
 # They are left out when measuring whether a passage covers the question.
@@ -85,6 +86,11 @@ DARIJA_FR = [
     ("3afak", "s'il te plaît"), ("afak", "s'il te plaît"), ("kifma", "comme"), ("mn", "de"), ("men", "de"),
     ("ghiyab", "absence"), ("lghiyab", "absence"), ("ghiab", "absence"), ("lghiab", "absence"), ("ghyab", "absence"),
     ("njustifier", "justifier"), ("n", "je"), ("lbab", "portail"),
+    ("chhal", "combien"), ("ch7al", "combien"), ("chehal", "combien"), ("bchhal", "combien coûte"), ("bch7al", "combien coûte"),
+    ("kayt5elles", "coûte frais"), ("kaytkhelles", "coûte frais"), ("kaytkhalas", "coûte frais"), ("kayt5alas", "coûte frais"),
+    ("nkhelles", "payer frais"), ("n5elles", "payer frais"), ("lflous", "frais"), ("flous", "frais"), ("taman", "prix"),
+    ("l9raya", "études"), ("9raya", "études"), ("minha", "bourse"), ("lminha", "bourse"), ("adresse dyal", "adresse de"),
+    ("ra9m", "numéro de téléphone"), ("nemra", "numéro de téléphone"), ("numero", "numéro de téléphone"),
 ]
 
 
