@@ -1,5 +1,5 @@
 # Usage :  .\run.ps1 setup    -> installe les dépendances Python + frontend et compile le frontend
-#          .\run.ps1 backend  -> lance l'API FastAPI (http://127.0.0.1:8000)
+#          .\run.ps1 backend  -> lance l'API FastAPI (http://127.0.0.1:8000, et depuis le réseau)
 #          .\run.ps1 frontend -> lance Vite en mode dev (http://localhost:5173)
 #          .\run.ps1 test     -> lance les tests
 #          .\run.ps1 mail-test -> envoie un email de test à STAFF_EMAIL (vérifie la config SMTP)
@@ -17,7 +17,7 @@ switch ($cmd) {
         Push-Location frontend
         try { npm install; if ($LASTEXITCODE) { throw 'npm install a échoué' }; npm run build } finally { Pop-Location }
     }
-    'backend' { python -m uvicorn app.main:app --reload --port 8000 }
+    'backend' { python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 }  # 0.0.0.0: reachable from other PCs (Wi-Fi, Tailscale)
     'frontend' { Push-Location frontend; try { npm run dev } finally { Pop-Location } }
     'test' { python -m pytest -q }
     'mail-test' {
