@@ -38,7 +38,7 @@ DARIJA_WORDS = {
     "kayna", "makaynch", "ma3ndich", "3ndi", "eandi", "3andi", "fhmni", "fhemni", "fahmni", "chr7", "chre7",
     "chra7", "chre7li", "goli", "gul", "guleya", "golia", "nta", "nti", "ana", "wakha", "wkha", "safi",
     "bzaf", "chwiya", "daba", "db", "mzyan", "kifma", "3afak", "afak", "tseft", "seft", "sift", "leya", "lia",
-    "ghbt", "ghebt", "ghabt", "tghibt", "kayn9es", "kayn9s", "yn9es", "merrat", "mrat",
+    "ghbt", "ghebt", "ghabt", "tghibt", "kayn9es", "kayn9s", "yn9es", "merrat", "mrat", "ghadi", "ghatkon", "tkon",
     "chhal", "ch7al", "chehal", "bchhal", "bch7al", "kayt5elles", "kaytkhelles", "kaytkhalas", "nkhelles", "flous", "lflous", "l9raya",
 }
 # Words that say what to do with the topic, or carry an exercise's data, not what the topic is.
@@ -87,6 +87,8 @@ DARIJA_FR = [
     ("3afak", "s'il te plaît"), ("afak", "s'il te plaît"), ("kifma", "comme"), ("mn", "de"), ("men", "de"),
     ("ghiyab", "absence"), ("lghiyab", "absence"), ("ghiab", "absence"), ("lghiab", "absence"), ("ghyab", "absence"),
     ("njustifier", "justifier"), ("n", "je"), ("lbab", "portail"),
+    ("3ndi", "j'ai"), ("3andi", "j'ai"), ("eandi", "j'ai"), ("andi", "j'ai"), ("3ndek", "tu as"),
+    ("ghadi", "va"), ("ghad", "va"), ("ghatkon", "sera"), ("ghaykon", "sera"), ("tkon", "sera"), ("note dyali", "ma note"),
     ("ghbt", "absence"), ("ghebt", "absence"), ("ghabt", "absence"), ("tghibt", "absence"), ("ghayb", "absent"),
     ("kayn9es", "perd points"), ("kayn9s", "perd points"), ("yn9es", "perd points"), ("n9es", "perd points"), ("merrat", "fois"), ("mrat", "fois"),
     ("chhal", "combien"), ("ch7al", "combien"), ("chehal", "combien"), ("bchhal", "combien coûte"), ("bch7al", "combien coûte"),
