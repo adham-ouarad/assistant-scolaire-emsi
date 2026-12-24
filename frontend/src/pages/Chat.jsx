@@ -31,13 +31,16 @@ function Sources({ sources }) {
       <div className="grid gap-2 sm:grid-cols-2">
         {docs.map(s => {
           const web = /^https?:\/\//.test(s.source_url || '')
-          const open = () => (web ? window.open(s.source_url, '_blank', 'noopener') : api.openDocument(s.document_id).catch(e => alert(e.message)))
-          const clickable = web || s.document_id
+          // a real link, not a script: phone browsers block tabs opened by code and PDFs shown from memory
+          const href = web ? s.source_url : s.open_url
+          const open = () => api.openDocument(s.document_id).catch(e => alert(e.message))  // answers saved before links existed
+          const clickable = href || s.document_id
+          const Card = href ? 'a' : 'button'
           return (
-            <button key={s.document} type="button" onClick={clickable ? open : undefined} disabled={!clickable}
+            <Card key={s.document} {...(href ? { href, target: '_blank', rel: 'noopener noreferrer' } : { type: 'button', onClick: clickable ? open : undefined, disabled: !clickable })}
               title={clickable ? 'Ouvrir le document' : s.document}
-              className="group flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition enabled:hover:border-brand-300 enabled:hover:bg-brand-50/50 dark:border-slate-800 dark:bg-slate-900 dark:enabled:hover:border-brand-700 dark:enabled:hover:bg-brand-900/20">
-              <FileText size={15} className="mt-0.5 shrink-0 text-slate-400 group-enabled:group-hover:text-brand-600" />
+              className="group flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700 dark:hover:bg-brand-900/20">
+              <FileText size={15} className="mt-0.5 shrink-0 text-slate-400 group-hover:text-brand-600" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium text-slate-700 dark:text-slate-200">{s.document}</span>
                 <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
@@ -45,7 +48,7 @@ function Sources({ sources }) {
                 </span>
               </span>
               {clickable && <ExternalLink size={13} className="mt-1 shrink-0 text-slate-300 group-hover:text-brand-600 dark:text-slate-600" />}
-            </button>
+            </Card>
           )
         })}
       </div>

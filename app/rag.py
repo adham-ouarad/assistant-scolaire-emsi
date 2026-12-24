@@ -6,7 +6,7 @@ import numpy as np
 from pypdf import PdfReader
 from sqlalchemy.orm import Session
 
-from . import hybrid, ollama_client, verify
+from . import files, hybrid, ollama_client, verify
 from .config import settings
 from .db import Chunk, Document
 
@@ -276,7 +276,7 @@ def prepare(db: Session, question: str, history: list[dict] | None = None) -> di
         found = retrieve(db, query, SCHOOL_TOP_K)
     good = found["hits"] if found["confident"] else []
     sources = [
-        {"document": c.document.filename, "document_id": c.document.id, "score": round(s, 3), "excerpt": hybrid.clean(c.text)[:200],
+        {"document": c.document.filename, "document_id": c.document.id, "open_url": files.open_url(c.document.id), "score": round(s, 3), "excerpt": hybrid.clean(c.text)[:200],
          "category": c.document.category, "doc_type": c.document.doc_type, "source_url": c.document.source_url}
         for c, s in good
     ]
@@ -381,7 +381,7 @@ def document_answer(docs: list[Document], lang: str) -> dict:
     lines = "\n".join(f"- **{d.filename}**" + (f" — {d.category}" if d.category else "") for d in docs)
     head = {"darija": "Hahoma les documents li l9it :", "arabe": "Voici les documents trouvés :"}.get(lang, "Voici les documents trouvés :")
     tail = {"darija": "Cli9 3la chi document f « Sources » lta7t bach t7ellou."}.get(lang, "Cliquez sur un document dans « Sources » ci-dessous pour l'ouvrir.")
-    sources = [{"document": d.filename, "document_id": d.id, "score": 1.0, "excerpt": "", "category": d.category,
+    sources = [{"document": d.filename, "document_id": d.id, "open_url": files.open_url(d.id), "score": 1.0, "excerpt": "", "category": d.category,
                 "doc_type": d.doc_type, "source_url": d.source_url} for d in docs]
     return {"answer": f"{head}\n\n{lines}\n\n{tail}", "sources": sources, "confident": True, "suggest_ticket": False}
 

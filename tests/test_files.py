@@ -40,3 +40,19 @@ def test_open_needs_login(monkeypatch):
     monkeypatch.setattr(settings, "require_login", True)
     i = make_doc("x.md")
     assert TestClient(app).get(f"/api/documents/{i}/open").status_code == 401
+
+
+def test_signed_link_opens_without_login(monkeypatch, tmp_path):
+    """What a phone does: follow the link, with no login header."""
+    monkeypatch.setattr(files, "FILES_DIR", tmp_path / "files")
+    monkeypatch.setattr(settings, "require_login", True)
+    c = TestClient(app)
+    i, other = make_doc("lien.pdf"), make_doc("autre.pdf")
+    files.keep(i, "lien.pdf", b"%PDF-1.4 lien")
+    url = files.open_url(i)
+    assert c.get(url).content == b"%PDF-1.4 lien"
+    assert c.get(url.replace(f"/{i}/", f"/{other}/")).status_code == 401  # only for its own document
+    assert c.get(url[:-1] + ("0" if url[-1] != "0" else "1")).status_code == 401
+    assert c.get(f"/api/documents/{i}/open?k=abc").status_code == 401
+    monkeypatch.setattr(files, "LINK_SECONDS", -10)
+    assert c.get(files.open_url(i)).status_code == 401  # expired

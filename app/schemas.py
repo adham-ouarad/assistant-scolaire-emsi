@@ -20,6 +20,7 @@ class ChatRequest(BaseModel):
 class Source(BaseModel):
     document: str
     document_id: int | None = None
+    open_url: str | None = None  # signed link, see files.open_url
     score: float
     excerpt: str
     category: str | None = None
@@ -47,6 +48,7 @@ class DocumentOut(BaseModel):
     doc_type: str | None = None
     source_url: str | None = None
     has_file: bool = False
+    open_url: str | None = None
 
 
 class TicketCreate(BaseModel):

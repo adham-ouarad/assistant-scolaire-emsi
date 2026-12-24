@@ -165,7 +165,7 @@ def list_documents(db: Session = Depends(get_db)):
     counts = dict(db.query(Chunk.document_id, func.count(Chunk.id)).group_by(Chunk.document_id).all())
     return [DocumentOut(id=d.id, filename=d.filename, category=d.category, chunks=counts.get(d.id, 0),
                         created_at=d.created_at, doc_type=d.doc_type, source_url=d.source_url,
-                        has_file=files.find(d) is not None)
+                        has_file=files.find(d) is not None, open_url=files.open_url(d.id))
             for d in db.query(Document).order_by(Document.created_at.desc())]
 
 
@@ -180,10 +180,13 @@ def delete_document(doc_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/documents/{doc_id}/open")
-def open_document(doc_id: int, request: Request, x_admin_token: str = Header(default=""),
+def open_document(doc_id: int, request: Request, k: str = "", x_admin_token: str = Header(default=""),
                   authorization: str = Header(default=""), db: Session = Depends(get_db)):
-    """The original file if we still have it, else the stored text. For staff and signed-in students."""
-    if not security.admin_ok(request, x_admin_token):
+    """The original file if we still have it, else the stored text. For staff, signed-in students, or a signed link."""
+    if k:
+        if not files.link_ok(doc_id, k):
+            raise HTTPException(401, "Ce lien a expiré. Revenez dans l'assistant et reposez votre question.")
+    elif not security.admin_ok(request, x_admin_token):
         auth.require_student(authorization)
     doc = db.get(Document, doc_id)
     if not doc:

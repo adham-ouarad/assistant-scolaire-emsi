@@ -3,9 +3,12 @@
 Copies live in data/files/<document id><extension>. Documents imported before this existed have only
 their extracted text; for those /api/documents/{id}/open shows that text instead of the file.
 """
+import hashlib
+import hmac
 import html
 import mimetypes
 import shutil
+import time
 from pathlib import Path
 
 from .config import settings
@@ -58,6 +61,31 @@ def media_type(path: Path) -> str:
     if kind.startswith("text/") or path.suffix.lower() in {".md", ".txt", ".csv", ".html", ".htm", ".svg", ".xml", ".json"}:
         return "text/plain; charset=utf-8"
     return "application/octet-stream"
+
+
+LINK_SECONDS = 24 * 3600
+
+
+def _link_sig(doc_id: int, expires: int) -> str:
+    from .auth import _secret
+    return hmac.new(_secret(), f"document:{doc_id}:{expires}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def open_url(doc_id: int) -> str:
+    """A signed address for one document, valid 24 hours. Phones need a real link: many of their browsers
+    refuse a tab opened by script or a PDF shown from memory, and none of them sends our login header."""
+    expires = int(time.time()) + LINK_SECONDS
+    return f"/api/documents/{doc_id}/open?k={expires}.{_link_sig(doc_id, expires)}"
+
+
+def link_ok(doc_id: int, key: str) -> bool:
+    from . import access
+    expires, _, sig = key.partition(".")
+    if not (expires.isascii() and expires.isdigit() and len(expires) <= 12 and sig.isascii()):
+        return False
+    if not hmac.compare_digest(sig, _link_sig(doc_id, int(expires))):
+        return False
+    return int(expires) > time.time() and int(expires) - LINK_SECONDS >= access.sessions_since()
 
 
 def text_page(doc: Document) -> str:
