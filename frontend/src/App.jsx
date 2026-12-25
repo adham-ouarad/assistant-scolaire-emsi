@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpenCheck, ClipboardCheck, Compass, GraduationCap, LayoutDashboard, LogOut, Menu,
   MessageSquare, Moon, Search, Sun, X,
 } from 'lucide-react'
 import { api } from './api'
+import { newChatId } from './chats'
 import Login from './pages/Login'
+import History from './components/History'
 import { Spinner } from './components/ui'
 import Chat from './pages/Chat'
 import Admin from './pages/Admin'
@@ -49,7 +51,7 @@ function initials(email) {
   return ((name[0]?.[0] || '?') + (name[1]?.[0] || '')).toUpperCase()
 }
 
-function Sidebar({ student, onSignOut, onNavigate }) {
+function Sidebar({ student, onSignOut, onNavigate, chat }) {
   const [dark, toggleDark] = useDark()
   return (
     <div className="flex h-full flex-col">
@@ -76,6 +78,7 @@ function Sidebar({ student, onSignOut, onNavigate }) {
             </div>
           </div>
         ))}
+        <History student={student} current={chat.id} onOpen={chat.open} onNew={() => chat.open(newChatId())} />
       </nav>
 
       <div className="space-y-1 border-t border-slate-200 p-3 dark:border-slate-800">
@@ -109,6 +112,10 @@ export default function App() {
   const [student, setStudent] = useState(api.student())
   const [menu, setMenu] = useState(false)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  // the open conversation: kept while this tab lives, so changing page or reloading comes back to it
+  const [chatId, setChatId] = useState(() => sessionStorage.getItem('chatId') || newChatId())
+  useEffect(() => sessionStorage.setItem('chatId', chatId), [chatId])
 
   useEffect(() => {
     api.authConfig().then(setAuth).catch(() => setAuth({ require_login: false, domains: [] }))
@@ -123,21 +130,22 @@ export default function App() {
   if (auth.require_login && !student && pathname !== '/admin') {
     return <Login domains={auth.domains} inviteRequired={auth.invite_required} onSignedIn={setStudent} />
   }
-  const signOut = () => { api.signOut(); sessionStorage.removeItem('chat'); setStudent(null) }
+  const signOut = () => { api.signOut(); setChatId(newChatId()); setStudent(null) }
   const isChat = pathname === '/'
+  const chat = { id: isChat ? chatId : null, open: id => { setChatId(id); setMenu(false); navigate('/') } }
 
   return (
     <div className="flex h-screen overflow-hidden bg-white dark:bg-slate-950">
       {/* sidebar: fixed on desktop, a drawer on phones */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-slate-50 md:block dark:border-slate-800 dark:bg-slate-900/60">
-        <Sidebar student={student} onSignOut={signOut} />
+        <Sidebar student={student} onSignOut={signOut} chat={chat} />
       </aside>
       {menu && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMenu(false)} />
           <aside className="animate-pop absolute inset-y-0 left-0 w-72 border-r border-slate-200 bg-slate-50 shadow-xl dark:border-slate-800 dark:bg-slate-900">
             <button onClick={() => setMenu(false)} aria-label="Fermer le menu" className="absolute right-3 top-5 rounded-md p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"><X size={18} /></button>
-            <Sidebar student={student} onSignOut={signOut} onNavigate={() => setMenu(false)} />
+            <Sidebar student={student} onSignOut={signOut} onNavigate={() => setMenu(false)} chat={chat} />
           </aside>
         </div>
       )}
@@ -150,7 +158,7 @@ export default function App() {
         </header>
         <main className={`min-h-0 flex-1 ${isChat ? '' : 'overflow-y-auto px-4 py-8 sm:px-8'}`}>
           <Routes>
-            <Route path="/" element={<Chat student={student} />} />
+            <Route path="/" element={<Chat key={chatId} id={chatId} student={student} onNew={() => setChatId(newChatId())} />} />
             <Route path="/test" element={<LevelTest />} />
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/orientation" element={<Orientation />} />

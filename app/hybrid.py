@@ -8,6 +8,7 @@ decides between answering and "I don't know".
 The index (normalised embedding matrix + BM25 statistics) lives in memory and is rebuilt only when
 the chunks table changes, instead of reading 2500 embeddings from SQLite on every question.
 """
+import difflib
 import math
 import re
 import threading
@@ -24,6 +25,8 @@ from .db import Chunk
 RRF_K = 60                 # standard reciprocal-rank-fusion constant
 KEYWORD_WEIGHT = 1.5       # weight of the BM25 ranking in the fusion (embeddings = 1)
 BM25_K1, BM25_B = 1.5, 0.75
+SPELLING_OK = 0.83         # how close a misspelled word must be to a word of the documents
+COVERS = 0.5               # share of the question's information that makes a passage relevant (= rag.GATE_COVERAGE)
 MIN_LETTER_RATIO = 0.6     # below this a passage is font garbage or a page of "……" blanks
 # some PDFs use a font whose accents come out as other letters (gØnØral, systŁme, requŒte, coßt)
 MOJIBAKE = str.maketrans({"Ø": "é", "Ł": "è", "Œ": "ê", "ß": "û"})
@@ -39,6 +42,10 @@ plus tres bien chaque tout tous toutes autre autres meme ainsi alors donc car si
 
 def clean(text: str) -> str:
     return text.translate(MOJIBAKE) if sum(text.count(c) for c in "ØŁŒ") >= 2 else text
+
+
+def fold(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
 def tokens(text: str) -> list[str]:
@@ -69,6 +76,7 @@ class Index:
     idf: dict[str, float]
     postings: dict[str, list[int]]
     skipped: int
+    surface: dict[str, str]    # word without accents -> how the documents write it (methode -> méthode)
 
 
 _lock = threading.Lock()
@@ -101,12 +109,20 @@ def get_index(db: Session) -> Index | None:
             df.update(c.keys())
             for w in c:
                 postings.setdefault(w, []).append(i)
+        forms: dict[str, Counter] = {}
+        for r in keep:
+            for raw in re.findall(r"[^\W\d_]{4,}", clean(r.text).lower()):
+                if not raw.isascii():
+                    forms.setdefault(fold(raw), Counter())[raw] += 1
+        # only when the accented form is the usual one ("marche" stays "marche" even if "marché" exists)
+        surface = {f: c.most_common(1)[0][0] for f, c in forms.items()
+                   if c.most_common(1)[0][1] >= sum(t.get(f, 0) for t in (tf[i] for i in postings.get(f, ()))) / 2}
         n = len(keep)
         lengths = np.asarray([sum(c.values()) for c in tf], dtype=np.float32)
         _index = Index(key=key, ids=np.asarray([r.id for r in keep]), emb=emb, tf=tf, lengths=lengths,
                        avgdl=float(lengths.mean()) or 1.0,
                        idf={w: math.log(1 + (n - d + 0.5) / (d + 0.5)) for w, d in df.items()},
-                       postings=postings, skipped=len(rows) - len(keep))
+                       postings=postings, skipped=len(rows) - len(keep), surface=surface)
         return _index
 
 
@@ -130,6 +146,32 @@ def coverage(ix: Index, terms: list[str], row: int, missing: list[str]) -> float
     return sum(ix.idf[w] for w in known if ix.tf[row].get(w)) / total if total else 0.0
 
 
+def fix_spelling(ix: Index, query: str, known: set[str] = frozenset()) -> str:
+    """Replace a misspelled word ("algoritme", "lheritge") by the closest word of the documents.
+    Only words found nowhere are touched, and only for a very close match, so "tajine" stays "tajine"."""
+    out = []
+    for raw in query.split():
+        if raw.isascii() and raw.lower() in ix.surface and raw.lower() not in known:
+            out.append(ix.surface[raw.lower()])  # the meaning search is sensitive to accents
+            continue
+        w = (tokens(raw) or [""])[0]
+        if len(tokens(raw)) != 1 or len(w) < 5 or not w.isalpha() or w in ix.idf or w in known:
+            out.append(raw)
+            continue
+        best, score = None, SPELLING_OK if len(w) > 5 else 0.88
+        for t in ([w, w[1:]] if w[0] in "ld" else [w]):  # "lheritage" = l'héritage
+            if t in ix.idf:
+                best = t
+                break
+            for c in (*ix.idf, *known):
+                if c[0] == t[0] and abs(len(c) - len(t)) <= 2 and c.isalpha():
+                    m = difflib.SequenceMatcher(None, t, c, autojunk=False)
+                    if m.real_quick_ratio() > score and m.quick_ratio() > score and (r := m.ratio()) > score:
+                        best, score = c, r
+        out.append(ix.surface.get(best, best) if best else raw)
+    return " ".join(out)
+
+
 @dataclass
 class Hit:
     chunk_id: int
@@ -140,7 +182,7 @@ class Hit:
 
 
 def search(db: Session, query_vec: list[float], query: str, k: int, pool: int = 50,
-           ignore: set[str] = frozenset()) -> tuple[list[Hit], list[str]]:
+           ignore: set[str] = frozenset(), loose: bool = False) -> tuple[list[Hit], list[str]]:
     ix = get_index(db)
     if ix is None:
         return [], []
@@ -155,8 +197,19 @@ def search(db: Session, query_vec: list[float], query: str, k: int, pool: int = 
         top = top[scores[top] > 0]
         fused[top] += weight / (RRF_K + np.arange(1, len(top) + 1))
     best = np.argsort(-fused)[:k]
+    # A rare word can lose to a common one ("méthode du simplexe" found passages on "méthode"): when no chosen
+    # passage covers the question, the last place goes to the one that covers it best.
+    if len(best) and topic:
+        cover = lambda i: coverage(ix, topic, i, [])
+        pool_kw = [i for i in np.argsort(-kw)[:pool] if kw[i] > 0]
+        if pool_kw and max(cover(i) for i in best) < COVERS:
+            rescue = max(pool_kw, key=lambda i: (round(cover(i), 2), cos[i]))
+            if cover(rescue) >= COVERS:
+                best = np.array([rescue, *best[:-1]])
     # real words that exist nowhere in the documents are the strongest sign of an off-topic question
     # (darija left untranslated and typos with digits are not counted)
     missing = [w for w in dict.fromkeys(terms) if w not in ix.idf and w.isalpha() and len(w) >= 4 and w not in ignore]
+    if loose and any(w in ix.idf for w in topic):  # darija: an unknown word is usually untranslated darija, not the topic
+        missing = []
     hits = [Hit(int(ix.ids[i]), float(cos[i]), float(kw[i]), coverage(ix, topic, i, missing), float(fused[i])) for i in best]
     return hits, missing

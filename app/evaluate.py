@@ -38,7 +38,7 @@ def run(mode: str, answers: bool, only: set[int] | None = None) -> dict:
             lang = rag.detect_language(q["question"])
             query = rag.to_french(q["question"]) if lang == "darija" else q["question"]
             t0 = time.time()
-            found = rag.retrieve(db, query)
+            found = rag.retrieve(db, query, loose=lang == "darija" and not rag.about_school(q["question"]))
             hits = found["hits"]
             row = {"id": q["id"], "question": q["question"], "off_topic": q.get("off_topic", False),
                    "found": [h[0].document.category for h in hits], "docs": [h[0].document.filename for h in hits],
@@ -60,7 +60,7 @@ def run(mode: str, answers: bool, only: set[int] | None = None) -> dict:
                 row["verified"] = res.get("verified")
                 row["answer_s"] = round(time.time() - t0, 1)
                 if row["off_topic"]:
-                    row["answer_ok"] = not res["confident"]
+                    row["answer_ok"] = not res["confident"] and not res.get("general")  # a general answer is not a refusal
                 else:
                     text = norm(res["answer"])
                     row["answer_ok"] = res["confident"] and any(norm(k) in text for k in q["keywords"])

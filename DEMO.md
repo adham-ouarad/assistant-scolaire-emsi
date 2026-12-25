@@ -20,7 +20,7 @@ Human Advantage AI Challenge, Operator Track, samedi 26 décembre 2026, 14 h, EM
 | 0:45-1:15 | Binôme | Chat : `Combien coûte une année à l'EMSI ?` | Montrer la réponse, puis les sources. |
 | 1:15-1:40 | Binôme | Chat : `fin kayn EMSI f fes ?` | « On peut écrire en darija. » |
 | 1:40-2:30 | Binôme | Chat : `Quel est le prix du parking de l'école ?`, ticket, page Admin, slide 4 | « Voici notre moment humain : l'IA s'arrête, une personne lit la question et décide de la réponse. » |
-| 2:30-3:15 | Adham | Slide 5 | Avant et après, puis 36 réponses correctes sur 42 et 6 questions pièges sur 6 refusées. |
+| 2:30-3:15 | Adham | Slide 5 | Avant et après, puis 36 réponses correctes sur 42, et un ticket proposé 9 fois sur 9 quand nos documents n'ont pas la réponse (test du 25 décembre). |
 | 3:15-4:00 | Binôme | Slides 6 et 7 | « Répondre aux étudiants, l'école le fait tous les jours : nous améliorons ce travail. » Quatre étapes, puis merci. |
 
 Slides 8 à 13 : annexes pour les questions du jury (darija, quiz, fonctionnement, résultats, base, sécurité).
@@ -39,6 +39,7 @@ Pendant l'attente d'une réponse, expliquer : « Il cherche les passages proches
 - Ollama en panne : montrer la vidéo, puis l'Admin et le test de niveau (son plan de secours marche sans IA).
 
 ## Questions probables du jury
+- **Répond-il à tout ?** Aux cours et à l'école avec ses sources ; aux autres sujets avec une réponse générale, signalée. Sur l'école, sans document, il propose un ticket. Il ne donne ni météo, ni prix du marché, ni résultats sportifs.
 - **Pourquoi pas ChatGPT ?** Il ne connaît pas nos documents ; ici les sources sont citées et tout reste en local.
 - **Et s'il se trompe ?** Un petit modèle peut se tromper : on affiche les sources et on propose un ticket.
 - **Le règlement est-il officiel ?** Le règlement général est un exemple, à remplacer par le texte officiel. La règle des absences (0,2 point) a été saisie à part, à faire confirmer par l'école.

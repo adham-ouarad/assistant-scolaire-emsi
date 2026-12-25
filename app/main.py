@@ -119,20 +119,25 @@ def chat_stream(req: ChatRequest, request: Request, db: Session = Depends(get_db
             if "result" in prep:
                 result = prep["result"]
             else:
-                yield json.dumps({"sources": prep["sources"]}) + "\n"
-                reply, held = "", ""
-                for piece in ollama_client.chat_stream(prep["messages"]):
-                    reply += piece
-                    # hold back the start until it cannot be the refusal marker, so NO_ANSWER is never shown
-                    if held is not None:
-                        held += piece
-                        start = held.lstrip()
-                        if len(start) < len(rag.NO_ANSWER) and rag.NO_ANSWER.startswith(start):
-                            continue  # could still turn into the marker
-                        if rag.NO_ANSWER in held:
-                            continue  # it is the refusal: show nothing, "done" brings the polite message
-                        piece, held = held, None
-                    yield json.dumps({"delta": piece}) + "\n"
+                while True:
+                    yield json.dumps({"sources": prep["sources"]}) + "\n"
+                    reply, held = "", ""
+                    for piece in ollama_client.chat_stream(prep["messages"]):
+                        reply += piece
+                        # hold back the start until it cannot be the refusal marker, so NO_ANSWER is never shown
+                        if held is not None:
+                            held += piece
+                            start = held.lstrip()
+                            if len(start) < len(rag.NO_ANSWER) and rag.NO_ANSWER.startswith(start):
+                                continue  # could still turn into the marker
+                            if rag.NO_ANSWER in held:
+                                continue  # it is the refusal: show nothing, "done" brings the polite message
+                            piece, held = held, None
+                        yield json.dumps({"delta": piece}) + "\n"
+                    general = rag.fallback(prep, reply)  # not in the passages: try general knowledge, once
+                    if not general:
+                        break
+                    prep = general
                 result = rag.finish(db, prep, reply)
             log_id = insights.log_chat(db, req.question, lang, result)
             done = ChatResponse(**result, log_id=log_id, feedback_key=feedback.feedback_key(log_id))

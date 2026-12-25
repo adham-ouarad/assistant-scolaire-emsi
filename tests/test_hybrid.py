@@ -61,7 +61,7 @@ def test_refuses_off_topic():
             r = rag.retrieve(db, q)
             assert not r["confident"], q
             assert r["missing"]
-        with patch("app.rag.ollama_client.chat") as chat:
+        with patch("app.rag.ollama_client.chat") as chat, patch.object(rag.settings, "general_answers", False):
             res = rag.answer(db, "Donne-moi une recette de tajine aux pruneaux")
             assert not res["confident"] and res["suggest_ticket"] and not chat.called  # the model is never asked
     db.close()

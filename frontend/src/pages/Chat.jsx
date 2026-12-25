@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import {
-  ArrowUp, BookOpen, Check, Clock, Copy, ExternalLink, FileText, GraduationCap, LifeBuoy,
+  ArrowUp, BookOpen, Check, Clock, Copy, ExternalLink, FileText, Globe, GraduationCap, LifeBuoy,
   ShieldAlert, ShieldCheck, SquarePen, Sigma, ThumbsDown, ThumbsUp,
 } from 'lucide-react'
 import { api } from '../api'
+import { getChat, saveChat } from '../chats'
 import { Spinner } from '../components/ui'
 import TicketModal from '../components/TicketModal'
 import { Aurora, Cube, Tilt } from '../components/Fx'
@@ -21,6 +22,9 @@ function firstName(email) {
   return n && /^[a-z]+$/i.test(n) ? n[0].toUpperCase() + n.slice(1).toLowerCase() : ''
 }
 
+// document links are signed for 24 hours (app/files.py): an old conversation opens its documents another way
+const linkAlive = url => { const until = /[?&]k=(\d+)\./.exec(url || ''); return !until || until[1] * 1000 > Date.now() }
+
 function Sources({ sources }) {
   // one card per document (best passage first); a click opens the original file or its text
   const docs = [...new Map((sources || []).map(s => [s.document, s])).values()]
@@ -32,8 +36,8 @@ function Sources({ sources }) {
         {docs.map(s => {
           const web = /^https?:\/\//.test(s.source_url || '')
           // a real link, not a script: phone browsers block tabs opened by code and PDFs shown from memory
-          const href = web ? s.source_url : s.open_url
-          const open = () => api.openDocument(s.document_id).catch(e => alert(e.message))  // answers saved before links existed
+          const href = web ? s.source_url : linkAlive(s.open_url) ? s.open_url : null
+          const open = () => api.openDocument(s.document_id).catch(e => alert(e.message))  // no link, or an expired one
           const clickable = href || s.document_id
           const Card = href ? 'a' : 'button'
           return (
@@ -137,6 +141,12 @@ function Message({ m, onTicket, onRate }) {
           <div className={`prose-chat text-slate-700 dark:text-slate-200 ${m.pending ? 'streaming' : ''}`}><Markdown>{m.content}</Markdown></div>
         )}
 
+        {m.general && (
+          <p className="mt-3 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-200">
+            <Globe size={15} className="mt-0.5 shrink-0" />
+            Réponse générale : elle ne vient pas des documents de l'école et peut contenir des erreurs. Vérifiez-la.
+          </p>
+        )}
         {m.verified === 'ok' && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900">
             <ShieldCheck size={13} /> Réponse vérifiée dans les documents
@@ -197,11 +207,12 @@ function Composer({ value, onChange, onSend, busy, autoFocus }) {
   )
 }
 
-export default function Chat({ student }) {
-  // the conversation survives switching pages (cleared on sign-out or "Nouvelle conversation")
-  const [messages, setMessages] = useState(() => {
-    try { return (JSON.parse(sessionStorage.getItem('chat')) || []).filter(m => !m.pending) } catch { return [] }
-  })
+export default function Chat({ student, id, onNew }) {
+  // one conversation; App gives another id (and a fresh component) to open or start another one
+  const [messages, setMessages] = useState(() => getChat(student, id)?.messages || [])
+  const saved = useRef(messages)
+  const open = useRef(true)
+  useEffect(() => { open.current = true; return () => { open.current = false } }, [])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [ticketFor, setTicketFor] = useState(null)
@@ -209,7 +220,9 @@ export default function Chat({ student }) {
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-    sessionStorage.setItem('chat', JSON.stringify(messages.filter(m => !m.pending)))
+    if (messages === saved.current || messages.at(-1)?.content && messages.at(-1).pending) return  // nothing new, or still being written
+    saved.current = messages
+    saveChat(student, id, messages)
   }, [messages])
 
   async function ask(q) {
@@ -217,8 +230,14 @@ export default function Chat({ student }) {
     if (!q || busy) return
     setInput('')
     setBusy(true)
-    const history = messages.filter(m => !m.pending && !m.error).map(m => ({ role: m.role, content: m.content }))
-    setMessages(ms => [...ms, { role: 'user', content: q }, { role: 'assistant', pending: true }])
+    // the server reads the last exchanges only, and accepts at most 40 messages
+    const history = messages.filter(m => !m.pending && !m.error).slice(-10).map(m => ({ role: m.role, content: m.content.slice(0, 8000) }))
+    const asked = [...messages, { role: 'user', content: q }]
+    setMessages([...asked, { role: 'assistant', pending: true }])
+    const finish = answer => {
+      if (open.current) setMessages(ms => [...ms.slice(0, -1), answer])
+      else if (getChat(student, id)) saveChat(student, id, [...asked, answer])  // the student moved on meanwhile (and did not delete it)
+    }
     // the answer appears word by word; the final event brings the checks (verified, refusal) and replaces it
     const live = patch => setMessages(ms => [...ms.slice(0, -1), { ...ms[ms.length - 1], ...patch(ms[ms.length - 1]) }])
     try {
@@ -226,15 +245,15 @@ export default function Chat({ student }) {
         if (ev.delta) live(m => ({ content: (m.content || '') + ev.delta }))
         if (ev.sources) live(() => ({ sources: ev.sources }))
       })
-      setMessages(ms => [...ms.slice(0, -1), {
+      finish({
         role: 'assistant', content: r.answer, sources: r.sources, suggestTicket: r.suggest_ticket, question: q,
-        verified: r.verified, unsupported: r.unsupported, logId: r.log_id, feedbackKey: r.feedback_key,
-      }])
+        general: r.general, verified: r.verified, unsupported: r.unsupported, logId: r.log_id, feedbackKey: r.feedback_key,
+      })
     } catch (e) {
-      setMessages(ms => [...ms.slice(0, -1), {
+      finish({
         role: 'assistant', error: true, suggestTicket: true, question: q,
         content: `Le service est momentanément indisponible (${e.message}).`,
-      }])
+      })
     } finally {
       setBusy(false)
     }
@@ -249,11 +268,11 @@ export default function Chat({ student }) {
         <div className="min-w-0">
           <h1 className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">Assistant</h1>
           <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Répond à partir des documents de l'école
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Documents de l'école d'abord, puis connaissances générales
           </p>
         </div>
         {!empty && (
-          <button type="button" onClick={() => setMessages([])} disabled={busy}
+          <button type="button" onClick={onNew}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
             <SquarePen size={15} /> Nouvelle conversation
           </button>
@@ -269,7 +288,7 @@ export default function Chat({ student }) {
               Bonjour{name ? ` ${name}` : ''}, que voulez-vous savoir ?
             </h2>
             <p className="mt-2 text-slate-500 dark:text-slate-400">
-              Cours, examens, règlement, vie de l'école : chaque réponse cite ses sources.
+              Cours, examens, règlement, vie de l'école : les réponses tirées des documents citent leurs sources.
             </p>
             <div className="mt-6 rounded-2xl shadow-[0_20px_50px_-24px_rgba(30,55,132,0.45)]"><Composer value={input} onChange={setInput} onSend={ask} busy={busy} autoFocus /></div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">

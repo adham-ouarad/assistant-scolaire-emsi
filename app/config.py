@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     backup_enabled: bool = True
     backup_keep_days: int = 14
     backup_dir: str = ""          # empty: data/backups. Another disk or a synced folder is safer.
+    general_answers: bool = True  # questions outside the documents: answer from the model's own knowledge, labelled as such
     verify_answers: bool = True  # check each answer sentence against the passages (app/verify.py)
     search_mode: str = "hybrid"  # embeddings + keywords (BM25); "semantic" = embeddings only (old)
     min_score: float = 0.45  # below this similarity, the assistant proposes a ticket

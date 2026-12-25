@@ -33,6 +33,7 @@ class ChatResponse(BaseModel):
     sources: list[Source]
     confident: bool
     suggest_ticket: bool
+    general: bool = False                # from the model's own knowledge, not from the documents
     verified: str | None = None          # ok | partial | reject (app/verify.py), None if not checked
     unsupported: list[str] = []          # answer sentences not found in the documents
     log_id: int | None = None            # for the 👍 / 👎 buttons (app/feedback.py)
