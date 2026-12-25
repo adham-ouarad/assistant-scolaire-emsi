@@ -111,6 +111,9 @@ function Feedback({ m, onRate }) {
   )
 }
 
+// the small model sometimes repeats a word from its instructions
+const cleanAnswer = t => t.replace(/(selon|d'après) le CONTEXTE(?: fourni)?(?=[\s,.])/gi, '$1 les documents').replace(/les documents fourni(?=[\s,.])/g, 'les documents')
+
 function Message({ m, onTicket, onRate }) {
   if (m.role === 'user') {
     return (
@@ -242,11 +245,11 @@ export default function Chat({ student, id, onNew }) {
     const live = patch => setMessages(ms => [...ms.slice(0, -1), { ...ms[ms.length - 1], ...patch(ms[ms.length - 1]) }])
     try {
       const r = await api.chatStream(q, history, ev => {
-        if (ev.delta) live(m => ({ content: (m.content || '') + ev.delta }))
+        if (ev.delta) live(m => ({ content: cleanAnswer((m.content || '') + ev.delta) }))
         if (ev.sources) live(() => ({ sources: ev.sources }))
       })
       finish({
-        role: 'assistant', content: r.answer, sources: r.sources, suggestTicket: r.suggest_ticket, question: q,
+        role: 'assistant', content: cleanAnswer(r.answer), sources: r.sources, suggestTicket: r.suggest_ticket, question: q,
         general: r.general, verified: r.verified, unsupported: r.unsupported, logId: r.log_id, feedbackKey: r.feedback_key,
       })
     } catch (e) {
